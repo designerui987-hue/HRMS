@@ -622,8 +622,8 @@ export function PayrollClient({
                         );
                       })}
                     </TableBody>
+                  </Table>
                   </div>
-</Table>
                 )}
               </CardContent>
             </Card>
@@ -703,8 +703,8 @@ export function PayrollClient({
                       </TableRow>
                     ))}
                   </TableBody>
-                </div>
-</Table>
+                  </Table>
+                  </div>
               )}
             </CardContent>
           </Card>
