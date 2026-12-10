@@ -271,18 +271,18 @@ export function AttendanceClient({
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-4 border-b border-border/80 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-[1.65rem] font-semibold leading-tight tracking-[-0.035em] sm:text-[1.9rem]">
             Time & Attendance
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="mt-1 max-w-2xl text-[13px] leading-5 text-muted-foreground sm:text-sm">
             IST attendance register, web check-in/out, regularization, and shifts
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {canWrite && hasEmployeeProfile && (
             <Dialog open={regOpen} onOpenChange={setRegOpen}>
               <DialogTrigger render={<Button variant="outline" size="sm" />}>
