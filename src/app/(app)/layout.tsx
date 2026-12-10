@@ -13,26 +13,42 @@ export default async function AuthenticatedAppLayout({
     redirect("/login");
   }
 
-  const [legalEntities, unreadCount] = await Promise.all([
+  const [legalEntities, notifications] = await Promise.all([
     db.legalEntity.findMany({
       where: { tenantId: session.tenantId },
       select: { id: true, name: true, code: true, ptState: true },
       orderBy: { name: "asc" },
     }),
-    db.notification.count({
+    db.notification.findMany({
       where: {
         tenantId: session.tenantId,
         userId: session.userId,
-        isRead: false,
       },
+      select: {
+        id: true,
+        title: true,
+        body: true,
+        category: true,
+        actionUrl: true,
+        isRead: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: "desc" },
+      take: 6,
     }),
   ]);
+
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   return (
     <AppShell
       session={session}
       legalEntities={legalEntities}
       unreadCount={unreadCount}
+      notifications={notifications.map((n) => ({
+        ...n,
+        createdAt: n.createdAt.toISOString(),
+      }))}
     >
       {children}
     </AppShell>

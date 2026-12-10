@@ -1,8 +1,25 @@
 import Link from "next/link";
-import { ArrowUpRight, Bell, CheckCircle2, Clock, Shield } from "lucide-react";
+import {
+  ArrowUpRight,
+  Bell,
+  CalendarClock,
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  GitBranch,
+  IndianRupee,
+  Shield,
+  UserCheck,
+  Users,
+} from "lucide-react";
 import { requireSession } from "@/modules/rbac/guard";
 import { getDashboardSummary } from "@/modules/dashboard/service";
+import { PERMISSIONS } from "@/modules/rbac/permissions";
 import { formatIndianDate, formatIndianDateTime, formatInr } from "@/lib/format";
+import { PageHeader } from "@/components/shared/page-header";
+import { KpiCard } from "@/components/shared/kpi-card";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { DepartmentChart } from "@/components/shared/department-chart";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,58 +47,118 @@ import {
 export default async function DashboardPage() {
   const session = await requireSession();
   const summary = await getDashboardSummary(session);
+  const perms = new Set(session.permissions);
+  const isSuperAdmin = session.roles.includes("PLATFORM_SUPER_ADMIN");
+  const can = (p: string) => isSuperAdmin || perms.has(p as never);
+
+  const quickActions = [
+    can(PERMISSIONS.ATTENDANCE_READ)
+      ? { label: "Attendance & Check-In", href: "/attendance", icon: CalendarClock }
+      : null,
+    can(PERMISSIONS.LEAVE_READ)
+      ? { label: "Leave & Holidays", href: "/leave", icon: CalendarDays }
+      : null,
+    can(PERMISSIONS.EMPLOYEES_READ)
+      ? { label: "People Directory", href: "/people", icon: Users }
+      : null,
+    can(PERMISSIONS.ORG_READ)
+      ? { label: "Organization Chart", href: "/people/org-chart", icon: GitBranch }
+      : null,
+    can(PERMISSIONS.PAYROLL_READ)
+      ? { label: "Payroll & Payslips", href: "/payroll", icon: IndianRupee }
+      : null,
+    can(PERMISSIONS.SELF_READ)
+      ? { label: "My Workspace", href: "/workspace", icon: UserCheck }
+      : null,
+  ].filter(Boolean) as Array<{
+    label: string;
+    href: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }>;
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Welcome back, {session.name.split(" ")[0]}
-            </h1>
-            <Badge variant="secondary">
-              {summary.primaryRole.replaceAll("_", " ")}
-            </Badge>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            {session.tenantName} · Role-scoped operational overview
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" render={<Link href="/workspace" />}>
-            My Workspace
-          </Button>
-          {session.permissions.includes("employees:read") && (
-            <Button size="sm" render={<Link href="/people" />}>
-              People Directory
-              <ArrowUpRight data-icon="inline-end" />
+      <PageHeader
+        title={`Good day, ${session.name.split(" ")[0]}`}
+        badge={summary.primaryRole.replaceAll("_", " ")}
+        description={`${session.tenantName} · ${formatIndianDate(new Date())} (IST)`}
+        actions={
+          <>
+            <Button variant="outline" size="sm" render={<Link href="/workspace" />}>
+              My Workspace
             </Button>
-          )}
-        </div>
-      </div>
+            {can(PERMISSIONS.EMPLOYEES_READ) && (
+              <Button size="sm" render={<Link href="/people" />}>
+                People Directory
+                <ArrowUpRight data-icon="inline-end" />
+              </Button>
+            )}
+          </>
+        }
+      />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {summary.kpis.map((kpi) => (
-          <Card key={kpi.id}>
+      <section aria-label="Key metrics" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {summary.kpis.slice(0, 4).map((kpi) => (
+          <KpiCard
+            key={kpi.id}
+            label={kpi.label}
+            value={kpi.value}
+            hint={kpi.hint}
+            href={kpi.href}
+          />
+        ))}
+      </section>
+
+      <section className="grid gap-6 lg:grid-cols-3">
+        {summary.departmentBreakdown.length > 0 && (
+          <Card className="lg:col-span-2">
             <CardHeader className="pb-2">
-              <CardDescription>{kpi.label}</CardDescription>
-              <CardTitle className="text-2xl font-semibold tabular-nums">
-                {kpi.value}
-              </CardTitle>
+              <CardTitle className="text-base">Department Distribution</CardTitle>
+              <CardDescription>
+                Active employee headcount across {session.tenantName}
+              </CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-xs text-muted-foreground">{kpi.hint}</p>
+              <DepartmentChart data={summary.departmentBreakdown} />
             </CardContent>
           </Card>
-        ))}
-      </div>
+        )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+        <Card className={summary.departmentBreakdown.length === 0 ? "lg:col-span-3" : ""}>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">Quick Actions</CardTitle>
+            <CardDescription>
+              Shortcuts scoped to your role permissions
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+            {quickActions.map((act) => {
+              const Icon = act.icon;
+              return (
+                <Button
+                  key={act.href}
+                  variant="outline"
+                  size="sm"
+                  className="justify-between"
+                  render={<Link href={act.href} />}
+                >
+                  <span className="flex items-center gap-2">
+                    <Icon className="size-4 text-muted-foreground" />
+                    {act.label}
+                  </span>
+                  <ArrowUpRight className="size-3.5 text-muted-foreground" />
+                </Button>
+              );
+            })}
+          </CardContent>
+        </Card>
+      </section>
+
+      <section className="grid gap-6 lg:grid-cols-2">
         {summary.pendingLeaves.length > 0 && (
           <Card>
             <CardHeader>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <div>
                   <CardTitle className="text-base">Pending Leave Approvals</CardTitle>
                   <CardDescription>
@@ -89,11 +166,11 @@ export default async function DashboardPage() {
                   </CardDescription>
                 </div>
                 <Button variant="ghost" size="sm" render={<Link href="/leave" />}>
-                  View all
+                  Open Leave
                 </Button>
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -115,7 +192,9 @@ export default async function DashboardPage() {
                         </div>
                       </TableCell>
                       <TableCell>{lr.leaveType}</TableCell>
-                      <TableCell>{formatIndianDate(lr.startDate)}</TableCell>
+                      <TableCell className="text-xs text-muted-foreground">
+                        {formatIndianDate(lr.startDate)}
+                      </TableCell>
                       <TableCell className="text-right tabular-nums">
                         {lr.days}
                       </TableCell>
@@ -130,11 +209,11 @@ export default async function DashboardPage() {
         {summary.payrollRuns.length > 0 && (
           <Card>
             <CardHeader>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <div>
-                  <CardTitle className="text-base">Payroll Runs</CardTitle>
+                  <CardTitle className="text-base">Payroll Cycles</CardTitle>
                   <CardDescription>
-                    India-first payroll cycles & maker-checker status
+                    Maker-checker status & net disbursement
                   </CardDescription>
                 </div>
                 <Button variant="ghost" size="sm" render={<Link href="/payroll" />}>
@@ -142,7 +221,7 @@ export default async function DashboardPage() {
                 </Button>
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -162,9 +241,7 @@ export default async function DashboardPage() {
                         {run.legalEntityName}
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline">
-                          {run.status.replaceAll("_", " ")}
-                        </Badge>
+                        <StatusBadge status={run.status} />
                       </TableCell>
                       <TableCell className="text-right tabular-nums font-medium">
                         {formatInr(run.totalNetInr)}
@@ -177,31 +254,14 @@ export default async function DashboardPage() {
           </Card>
         )}
 
-        {summary.departmentBreakdown.length > 0 && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Department Headcount</CardTitle>
-              <CardDescription>
-                Active employees across {session.tenantName}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-3">
-              {summary.departmentBreakdown.map((dept) => (
-                <div
-                  key={dept.name}
-                  className="flex items-center justify-between border-b pb-2 last:border-b-0 last:pb-0"
-                >
-                  <span className="text-sm font-medium">{dept.name}</span>
-                  <Badge variant="secondary" className="tabular-nums">
-                    {dept.headcount}
-                  </Badge>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        )}
-
-        <Card id="notifications">
+        <Card
+          id="notifications"
+          className={
+            summary.pendingLeaves.length === 0 && summary.payrollRuns.length === 0
+              ? "lg:col-span-2"
+              : ""
+          }
+        >
           <CardHeader>
             <div className="flex items-center gap-2">
               <Bell className="size-4 text-muted-foreground" />
@@ -221,11 +281,12 @@ export default async function DashboardPage() {
                 </EmptyHeader>
               </Empty>
             ) : (
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-2.5">
                 {summary.notifications.map((n) => (
-                  <div
+                  <Link
                     key={n.id}
-                    className="flex flex-col gap-1 rounded-lg border p-3"
+                    href={n.actionUrl ?? "/dashboard"}
+                    className="flex flex-col gap-1 rounded-md border p-3 transition-colors hover:bg-muted/40"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-medium">{n.title}</span>
@@ -238,7 +299,7 @@ export default async function DashboardPage() {
                       <Clock className="size-3" />
                       {formatIndianDateTime(n.createdAt)}
                     </span>
-                  </div>
+                  </Link>
                 ))}
               </div>
             )}
@@ -250,13 +311,13 @@ export default async function DashboardPage() {
             <CardHeader>
               <div className="flex items-center gap-2">
                 <Shield className="size-4 text-muted-foreground" />
-                <CardTitle className="text-base">Recent Security & Audit Trail</CardTitle>
+                <CardTitle className="text-base">Security & Audit Trail</CardTitle>
               </div>
               <CardDescription>
-                Immutable tenant-scoped audit events
+                Recent immutable tenant-scoped audit events
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -286,7 +347,7 @@ export default async function DashboardPage() {
             </CardContent>
           </Card>
         )}
-      </div>
+      </section>
     </div>
   );
 }

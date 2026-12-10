@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import type { AuthenticatedSession } from "@/modules/auth/session";
+import { toIstDateOnly } from "@/modules/attendance/service";
 import { hasPermission } from "@/modules/rbac/guard";
 import { PERMISSIONS } from "@/modules/rbac/permissions";
 
@@ -10,6 +11,7 @@ export interface DashboardSummary {
     label: string;
     value: string;
     hint: string;
+    href?: string;
   }>;
   pendingLeaves: Array<{
     id: string;
@@ -54,18 +56,27 @@ export async function getDashboardSummary(
 ): Promise<DashboardSummary> {
   const primaryRole = session.roles[0] ?? "EMPLOYEE";
   const canReadEmployees = hasPermission(session, PERMISSIONS.EMPLOYEES_READ);
-  const canReadPayroll = hasPermission(session, PERMISSIONS.PAYROLL_READ);
+  const canInspectPayroll =
+    hasPermission(session, PERMISSIONS.PAYROLL_RUN) ||
+    hasPermission(session, PERMISSIONS.PAYROLL_APPROVE) ||
+    hasPermission(session, PERMISSIONS.PAYROLL_DISBURSE) ||
+    hasPermission(session, PERMISSIONS.AUDIT_READ);
   const canApproveLeave = hasPermission(session, PERMISSIONS.LEAVE_APPROVE);
+  const canApproveAttendance = hasPermission(session, PERMISSIONS.ATTENDANCE_APPROVE);
   const canReadAudit = hasPermission(session, PERMISSIONS.AUDIT_READ);
+  const todayIst = toIstDateOnly();
 
   const [
     employeeCount,
     probationCount,
+    attendanceTodayCount,
+    pendingRegCount,
     pendingLeaveRows,
     payrollRunRows,
     notifications,
     departments,
     myLeaveBalances,
+    myTodayAttendance,
     auditRows,
   ] = await Promise.all([
     canReadEmployees
@@ -74,6 +85,23 @@ export async function getDashboardSummary(
     canReadEmployees
       ? db.employee.count({
           where: { tenantId: session.tenantId, status: "PROBATION", deletedAt: null },
+        })
+      : Promise.resolve(0),
+    canReadEmployees || canApproveAttendance
+      ? db.attendanceRecord.count({
+          where: {
+            tenantId: session.tenantId,
+            date: todayIst,
+            checkInAt: { not: null },
+          },
+        })
+      : Promise.resolve(0),
+    canApproveAttendance
+      ? db.attendanceRecord.count({
+          where: {
+            tenantId: session.tenantId,
+            status: "REGULARIZATION_PENDING",
+          },
         })
       : Promise.resolve(0),
     canApproveLeave
@@ -87,7 +115,7 @@ export async function getDashboardSummary(
           take: 5,
         })
       : Promise.resolve([]),
-    canReadPayroll
+    canInspectPayroll
       ? db.payrollRun.findMany({
           where: { tenantId: session.tenantId },
           include: {
@@ -109,6 +137,7 @@ export async function getDashboardSummary(
           include: {
             _count: { select: { employees: true } },
           },
+          orderBy: { name: "asc" },
         })
       : Promise.resolve([]),
     session.employeeId
@@ -121,6 +150,17 @@ export async function getDashboardSummary(
           include: { leaveType: { select: { code: true, name: true } } },
         })
       : Promise.resolve([]),
+    session.employeeId
+      ? db.attendanceRecord.findUnique({
+          where: {
+            employeeId_date: {
+              employeeId: session.employeeId,
+              date: todayIst,
+            },
+          },
+          select: { status: true, checkInAt: true, checkOutAt: true },
+        })
+      : Promise.resolve(null),
     canReadAudit
       ? db.auditLog.findMany({
           where: { tenantId: session.tenantId },
@@ -138,7 +178,15 @@ export async function getDashboardSummary(
       id: "headcount",
       label: "Active Workforce",
       value: String(employeeCount),
-      hint: `${probationCount} currently in probation`,
+      hint: `${probationCount} in probation`,
+      href: "/people",
+    });
+    kpis.push({
+      id: "attendance-today",
+      label: "Checked In Today",
+      value: String(attendanceTodayCount),
+      hint: `${pendingRegCount} regularization pending`,
+      href: "/attendance",
     });
   }
 
@@ -148,10 +196,11 @@ export async function getDashboardSummary(
       label: "Pending Leave Approvals",
       value: String(pendingLeaveRows.length),
       hint: "Awaiting manager/HR decision",
+      href: "/leave",
     });
   }
 
-  if (canReadPayroll && payrollRunRows[0]) {
+  if (canInspectPayroll && payrollRunRows[0]) {
     const latestRun = payrollRunRows[0];
     kpis.push({
       id: "payroll-net",
@@ -162,6 +211,7 @@ export async function getDashboardSummary(
         maximumFractionDigits: 0,
       }).format(latestRun.totalNetInr),
       hint: `Status: ${latestRun.status.replaceAll("_", " ")}`,
+      href: "/payroll",
     });
   }
 
@@ -177,15 +227,22 @@ export async function getDashboardSummary(
       hint: myLeaveBalances
         .map((b) => `${b.leaveType.code}: ${b.allocated - b.used - b.pending}`)
         .join(" · "),
+      href: "/leave",
     });
   }
 
-  if (kpis.length < 3) {
+  if (session.employeeId) {
+    const attStatus = myTodayAttendance?.checkOutAt
+      ? "Checked Out"
+      : myTodayAttendance?.checkInAt
+        ? "Checked In"
+        : "Not Checked In";
     kpis.push({
-      id: "shift-ist",
-      label: "Assigned Shift",
-      value: "09:30 – 18:30 IST",
-      hint: "General Day Shift (15m grace)",
+      id: "my-attendance",
+      label: "Today's Attendance",
+      value: attStatus,
+      hint: "Shift: 09:30 – 18:30 IST",
+      href: "/attendance",
     });
   }
 

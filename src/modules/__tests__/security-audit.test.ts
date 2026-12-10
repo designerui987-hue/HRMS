@@ -71,8 +71,24 @@ describe("Post-Phase-3 Security & Edge-Case Audit Suite", () => {
         },
       },
     });
-    const period = await db.payrollPeriod.findFirstOrThrow({
-      where: { tenantId: payrollAdminSession.tenantId },
+    const period = await db.payrollPeriod.upsert({
+      where: {
+        tenantId_year_month: {
+          tenantId: payrollAdminSession.tenantId,
+          year: 2027,
+          month: 2,
+        },
+      },
+      update: {},
+      create: {
+        tenantId: payrollAdminSession.tenantId,
+        label: "Feb 2027 (Test)",
+        year: 2027,
+        month: 2,
+        startDate: new Date("2027-02-01T00:00:00.000Z"),
+        endDate: new Date("2027-02-28T00:00:00.000Z"),
+        status: "OPEN",
+      },
     });
     const structure = await db.salaryStructure.findFirstOrThrow({
       where: { tenantId: payrollAdminSession.tenantId },
@@ -134,8 +150,24 @@ describe("Post-Phase-3 Security & Edge-Case Audit Suite", () => {
         tenantId_code: { tenantId: payrollAdmin.tenantId, code: "MCS-BLR" },
       },
     });
-    const period = await db.payrollPeriod.findFirstOrThrow({
-      where: { tenantId: payrollAdmin.tenantId },
+    const period = await db.payrollPeriod.upsert({
+      where: {
+        tenantId_year_month: {
+          tenantId: payrollAdmin.tenantId,
+          year: 2027,
+          month: 3,
+        },
+      },
+      update: {},
+      create: {
+        tenantId: payrollAdmin.tenantId,
+        label: "Mar 2027 (Test)",
+        year: 2027,
+        month: 3,
+        startDate: new Date("2027-03-01T00:00:00.000Z"),
+        endDate: new Date("2027-03-31T00:00:00.000Z"),
+        status: "OPEN",
+      },
     });
     const structure = await db.salaryStructure.findFirstOrThrow({
       where: { tenantId: payrollAdmin.tenantId },

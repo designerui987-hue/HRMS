@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { formatIndianDate } from "@/lib/format";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -516,9 +517,7 @@ export function AttendanceClient({
                           <Badge variant="outline">{row.source}</Badge>
                         </TableCell>
                         <TableCell>
-                          <Badge variant="secondary">
-                            {row.status.replaceAll("_", " ")}
-                          </Badge>
+                          <StatusBadge status={row.status} />
                         </TableCell>
                       </TableRow>
                     ))}

@@ -27,6 +27,7 @@
 - [x] Security, concurrency, RBAC, and payroll safety audit ([POST_PHASE_3_AUDIT.md](POST_PHASE_3_AUDIT.md))
 - [x] Remediated payroll run RBAC/bank masking, concurrent leave underflow, manager approval scoping, and login rate limiting ([SECURITY_REMEDIATION.md](SECURITY_REMEDIATION.md))
 - [x] Documented versioned effective-dated India payroll engine architecture ([PAYROLL_ENGINE_DESIGN.md](PAYROLL_ENGINE_DESIGN.md))
+- [x] Enterprise UI/UX redesign: refined tokens, AppShell notification center & command palette, role-specific dashboard with Recharts, and shared UI kit ([UI_REDESIGN.md](UI_REDESIGN.md))
 
 ## Phase 4 — Talent (Next)
 - Recruitment / ATS (requisitions, candidates, pipeline, interviews, offers, hire conversion)
