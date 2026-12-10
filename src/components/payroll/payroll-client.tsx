@@ -476,6 +476,7 @@ export function PayrollClient({
                     </EmptyHeader>
                   </Empty>
                 ) : (
+                  <>
                   <div className="grid gap-2.5 md:hidden">
 {runs.map((run) => { const isCreator = run.createdById === currentUserId; return (
 <div key={run.id} className="rounded-xl border border-border/80 bg-background p-3.5">
@@ -624,6 +625,7 @@ export function PayrollClient({
                     </TableBody>
                   </Table>
                   </div>
+                  </>
                 )}
               </CardContent>
             </Card>
@@ -651,6 +653,7 @@ export function PayrollClient({
                   </EmptyHeader>
                 </Empty>
               ) : (
+                <>
                 <div className="grid gap-2.5 md:hidden">
 {myPayslips.map((p) => (<div key={p.id} className="rounded-xl border border-border/80 bg-background p-3.5">
 <div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold">{p.periodLabel}</p><Badge variant="outline">{p.isDemoCalc ? "Demo Calc" : "Verified"}</Badge></div>
@@ -705,6 +708,7 @@ export function PayrollClient({
                   </TableBody>
                   </Table>
                   </div>
+                </>
               )}
             </CardContent>
           </Card>
