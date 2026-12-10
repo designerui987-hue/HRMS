@@ -223,7 +223,7 @@ export function AppShell({
               VO
             </div>
             <div className="flex flex-col overflow-hidden group-data-[collapsible=icon]:hidden">
-              <div className="flex items-center gap-1.5",>
+              <div className="flex items-center gap-1.5">
                 <span className="truncate text-sm font-semibold leading-none tracking-tight">
                   VetanOS
                 </span>
