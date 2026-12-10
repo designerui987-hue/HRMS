@@ -433,7 +433,28 @@ export function PayrollClient({
         </TabsList>
 
         {isPayrollStaff && (
-          <TabsContent value="runs">
+          <TabsContent value="runs" className="flex flex-col gap-4">
+            <div className="grid gap-2 sm:grid-cols-4">
+              {[
+                { step: "1", title: "Calculate", desc: "Generate payslips from structure" },
+                { step: "2", title: "Checker Review", desc: "Independent approver sign-off" },
+                { step: "3", title: "Lock Cycle", desc: "Freeze figures before payout" },
+                { step: "4", title: "Bank Export", desc: "Download CSV & mark paid" },
+              ].map((s) => (
+                <div
+                  key={s.step}
+                  className="flex items-start gap-2.5 rounded-xl border bg-card px-3.5 py-2.5"
+                >
+                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary">
+                    {s.step}
+                  </span>
+                  <div className="flex flex-col">
+                    <span className="text-xs font-medium">{s.title}</span>
+                    <span className="text-[11px] text-muted-foreground">{s.desc}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">

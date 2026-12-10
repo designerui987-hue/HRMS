@@ -9,6 +9,17 @@ const POSITIVE_STATUSES = new Set([
   "LOCKED",
 ]);
 
+const WARNING_STATUSES = new Set([
+  "PROBATION",
+  "PENDING",
+  "PENDING_APPROVAL",
+  "REGULARIZATION_PENDING",
+  "ONBOARDING",
+  "HALF_DAY",
+  "NOTICE",
+  "DRAFT",
+]);
+
 const DESTRUCTIVE_STATUSES = new Set([
   "REJECTED",
   "CANCELLED",
@@ -23,7 +34,10 @@ export function StatusBadge({ status }: { status: string }) {
 
   if (DESTRUCTIVE_STATUSES.has(normalized)) {
     return (
-      <Badge variant="destructive" className="font-medium text-[11px]">
+      <Badge
+        variant="outline"
+        className="border-destructive/30 bg-destructive/10 text-destructive font-medium text-[11px]"
+      >
         {label}
       </Badge>
     );
@@ -31,7 +45,21 @@ export function StatusBadge({ status }: { status: string }) {
 
   if (POSITIVE_STATUSES.has(normalized)) {
     return (
-      <Badge variant="secondary" className="font-medium text-[11px]">
+      <Badge
+        variant="outline"
+        className="border-success/30 bg-success/10 text-success font-medium text-[11px]"
+      >
+        {label}
+      </Badge>
+    );
+  }
+
+  if (WARNING_STATUSES.has(normalized)) {
+    return (
+      <Badge
+        variant="outline"
+        className="border-warning/40 bg-warning/15 text-foreground font-medium text-[11px]"
+      >
         {label}
       </Badge>
     );

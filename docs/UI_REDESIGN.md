@@ -1,17 +1,20 @@
-# VetanOS HRMS — UI/UX Redesign Summary
+# VetanOS Atlas — UI/UX Redesign Summary
 
 ## Design System & Tokens
-- **Restrained Enterprise SaaS Aesthetic**: Clean white/neutral surfaces, charcoal typography, 1px subtle borders, `0.375rem` radius, restrained indigo/blue primary accent (`oklch(0.45 0.16 258)`), light/dark theme parity, and `prefers-reduced-motion` accessibility support in `src/app/globals.css`.
+- **VetanOS Atlas Identity** ("Human Intelligence. Enterprise Precision."): Warm canvas `#F6F5F2`, pure white surface `#FFFFFF`, midnight navy/charcoal text `#182230`, secondary `#697586`, hairline border `#E6E8ED`, primary cobalt `#425FE8`, and semantic status palette (Teal `#159B82`, Warning `#D69A35`, Danger `#D94B54`) with full dark-mode parity and `prefers-reduced-motion` support in `src/app/globals.css`.
 
-## Application Shell (`src/components/layout/app-shell.tsx`)
+## Application Shell & Interactive Features (`src/components/layout/app-shell.tsx`)
 - Grouped permission-aware sidebar with collapsed icon mode and `VetanOS HRMS` branding.
-- Top header with breadcrumbs, `⌘K` Command Palette (navigation + quick actions), Legal Entity Switcher (showing active entity code and PT State), live Notification Center dropdown, Help Desk shortcut, Light/Dark theme toggle, and User Profile menu.
+- Top header with breadcrumbs, `⌘K` Command Palette (navigation + quick actions), Legal Entity switcher with active checkmarks and PT state, interactive **Notification Center** (`PATCH /api/v1/notifications/read` for single or "Mark all read"), Help Desk shortcut, Light/Dark theme toggle, and User Profile menu.
+- Smooth skeleton route loading via `src/app/(app)/loading.tsx`.
 
 ## Shared Reusable UI Kit (`src/components/shared/`)
 - `PageHeader` — Standardized title, role/phase badge, subtitle, and right-aligned contextual actions.
 - `KpiCard` — Tabular-nums metric card with optional deep-link action.
-- `StatusBadge` — Uniform semantic status pill across People, Attendance, Leave, Payroll, and Platform Console.
+- `StatusBadge` — Uniform semantic status pills (Teal / Warning / Danger / Neutral).
 - `DepartmentChart` — Recharts bar chart visualizing real tenant department headcounts.
 
-## Role-Specific Dashboard (`src/app/(app)/dashboard/page.tsx`)
-- Personalized IST greeting, permission-gated KPIs (Active Workforce, Checked In Today, Pending Leave Approvals, Net Payroll, My Leave Balance, Today's Attendance), Department Distribution chart, role-scoped Quick Actions, Action Center tables, Notifications, and Audit Trail.
+## Role-Specific Dashboard, Login & Responsive Views
+- Editorial two-column `/login` experience with quick demo role switcher.
+- Guided 4-stage Payroll pipeline (`Calculate → Checker Review → Lock Cycle → Bank Export`) in `src/components/payroll/payroll-client.tsx`.
+- Responsive mobile card views (`md:hidden`) paired with desktop data tables (`hidden md:block`) in People Directory and Leave Approvals.
