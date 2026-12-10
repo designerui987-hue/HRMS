@@ -500,51 +500,33 @@ export function LeaveClient({
                     </EmptyHeader>
                   </Empty>
                 ) : (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Employee</TableHead>
-                        <TableHead>Type</TableHead>
-                        <TableHead>Dates</TableHead>
-                        <TableHead>Days</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Decision</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
+                  <>
+                    <div className="flex flex-col gap-2.5 md:hidden">
                       {teamRequests.map((req) => (
-                        <TableRow key={req.id}>
-                          <TableCell>
+                        <div
+                          key={req.id}
+                          className="flex flex-col gap-2 rounded-xl border bg-card p-3.5"
+                        >
+                          <div className="flex items-start justify-between gap-2">
                             <div className="flex flex-col">
-                              <span className="font-medium">
+                              <span className="font-medium text-sm">
                                 {req.employee
                                   ? `${req.employee.firstName} ${req.employee.lastName}`
                                   : "Employee"}
                               </span>
                               <span className="text-xs text-muted-foreground">
-                                {req.employee?.employeeCode} ·{" "}
-                                {req.employee?.department?.name ?? "—"}
+                                {req.leaveType.name} · {req.days} day(s)
                               </span>
                             </div>
-                          </TableCell>
-                          <TableCell>{req.leaveType.name}</TableCell>
-                          <TableCell className="text-xs">
-                            {formatIndianDate(req.startDate)} –{" "}
-                            {formatIndianDate(req.endDate)}
-                          </TableCell>
-                          <TableCell className="tabular-nums">{req.days}</TableCell>
-                          <TableCell>
-                            <Badge
-                              variant={
-                                req.status === "APPROVED" ? "secondary" : "outline"
-                              }
-                            >
-                              {req.status}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-right">
-                            {req.status === "PENDING" ? (
-                              <div className="flex justify-end gap-1">
+                            <StatusBadge status={req.status} />
+                          </div>
+                          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                            <span>
+                              {formatIndianDate(req.startDate)} –{" "}
+                              {formatIndianDate(req.endDate)}
+                            </span>
+                            {req.status === "PENDING" && (
+                              <div className="flex gap-1">
                                 <Button
                                   size="sm"
                                   variant="outline"
@@ -562,14 +544,78 @@ export function LeaveClient({
                                   <X />
                                 </Button>
                               </div>
-                            ) : (
-                              <span className="text-xs text-muted-foreground">—</span>
                             )}
-                          </TableCell>
-                        </TableRow>
+                          </div>
+                        </div>
                       ))}
-                    </TableBody>
-                  </Table>
+                    </div>
+                    <div className="hidden md:block">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Employee</TableHead>
+                            <TableHead>Type</TableHead>
+                            <TableHead>Dates</TableHead>
+                            <TableHead>Days</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead className="text-right">Decision</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {teamRequests.map((req) => (
+                            <TableRow key={req.id}>
+                              <TableCell>
+                                <div className="flex flex-col">
+                                  <span className="font-medium">
+                                    {req.employee
+                                      ? `${req.employee.firstName} ${req.employee.lastName}`
+                                      : "Employee"}
+                                  </span>
+                                  <span className="text-xs text-muted-foreground">
+                                    {req.employee?.employeeCode} ·{" "}
+                                    {req.employee?.department?.name ?? "—"}
+                                  </span>
+                                </div>
+                              </TableCell>
+                              <TableCell>{req.leaveType.name}</TableCell>
+                              <TableCell className="text-xs">
+                                {formatIndianDate(req.startDate)} –{" "}
+                                {formatIndianDate(req.endDate)}
+                              </TableCell>
+                              <TableCell className="tabular-nums">{req.days}</TableCell>
+                              <TableCell>
+                                <StatusBadge status={req.status} />
+                              </TableCell>
+                              <TableCell className="text-right">
+                                {req.status === "PENDING" ? (
+                                  <div className="flex justify-end gap-1">
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      aria-label="Approve leave"
+                                      onClick={() => handleDecide(req.id, "APPROVED")}
+                                    >
+                                      <Check />
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      aria-label="Reject leave"
+                                      onClick={() => handleDecide(req.id, "REJECTED")}
+                                    >
+                                      <X />
+                                    </Button>
+                                  </div>
+                                ) : (
+                                  <span className="text-xs text-muted-foreground">—</span>
+                                )}
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </>
                 )}
               </CardContent>
             </Card>

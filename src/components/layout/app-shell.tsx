@@ -196,6 +196,15 @@ export function AppShell({
     router.refresh();
   }
 
+  async function handleMarkNotificationsRead(notificationId?: string) {
+    await fetch("/api/v1/notifications/read", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(notificationId ? { notificationId } : {}),
+    });
+    router.refresh();
+  }
+
   async function handleSignOut() {
     await fetch("/api/v1/auth/logout", { method: "POST" });
     router.push("/login");
@@ -396,13 +405,26 @@ export function AppShell({
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-80">
                 <DropdownMenuGroup>
-                  <DropdownMenuLabel className="flex items-center justify-between">
+                  <DropdownMenuLabel className="flex items-center justify-between gap-2">
                     <span>Notifications</span>
-                    {unreadCount > 0 && (
-                      <Badge variant="secondary" className="text-[10px]">
-                        {unreadCount} unread
-                      </Badge>
-                    )}
+                    <div className="flex items-center gap-1.5">
+                      {unreadCount > 0 && (
+                        <>
+                          <Badge variant="secondary" className="text-[10px]">
+                            {unreadCount} unread
+                          </Badge>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-5 px-1.5 text-[10px]"
+                            onClick={() => handleMarkNotificationsRead()}
+                          >
+                            Mark all read
+                          </Button>
+                        </>
+                      )}
+                    </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   {notifications.length === 0 ? (
@@ -413,13 +435,21 @@ export function AppShell({
                     notifications.map((n) => (
                       <DropdownMenuItem
                         key={n.id}
-                        render={
-                          <Link href={n.actionUrl ?? "/dashboard#notifications"} />
-                        }
+                        onClick={() => {
+                          if (!n.isRead) {
+                            void handleMarkNotificationsRead(n.id);
+                          }
+                          router.push(n.actionUrl ?? "/dashboard#notifications");
+                        }}
                       >
-                        <div className="flex flex-col gap-0.5 py-0.5">
+                        <div className="flex w-full flex-col gap-0.5 py-0.5">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-medium">{n.title}</span>
+                            <span className="flex items-center gap-1.5 text-xs font-medium">
+                              {!n.isRead && (
+                                <span className="size-1.5 rounded-full bg-primary shrink-0" />
+                              )}
+                              {n.title}
+                            </span>
                             <span className="text-[10px] text-muted-foreground">
                               {n.category}
                             </span>

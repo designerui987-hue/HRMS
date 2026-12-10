@@ -406,60 +406,94 @@ export function PeopleDirectory({
               </EmptyHeader>
             </Empty>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Employee</TableHead>
-                  <TableHead>Code</TableHead>
-                  <TableHead>Department</TableHead>
-                  <TableHead>Location</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Joined</TableHead>
-                  {canReadSensitive && (
-                    <TableHead className="text-right">Annual CTC</TableHead>
-                  )}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            <>
+              <div className="flex flex-col gap-2.5 md:hidden">
                 {filtered.map((emp) => (
-                  <TableRow key={emp.id}>
-                    <TableCell>
-                      <div className="flex flex-col">
-                        <Link
-                          href={`/people/${emp.id}`}
-                          className="font-medium hover:underline"
-                        >
+                  <Link
+                    key={emp.id}
+                    href={`/people/${emp.id}`}
+                    className="flex flex-col gap-2 rounded-xl border bg-card p-3.5 transition-colors hover:bg-muted/40"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex flex-col min-w-0">
+                        <span className="font-medium truncate">
                           {emp.firstName} {emp.lastName}
-                        </Link>
-                        <span className="text-xs text-muted-foreground">
+                        </span>
+                        <span className="text-xs text-muted-foreground truncate">
                           {emp.designation}
                         </span>
                       </div>
-                    </TableCell>
-                    <TableCell className="font-mono text-xs">
-                      {emp.employeeCode}
-                    </TableCell>
-                    <TableCell>{emp.department?.name ?? "—"}</TableCell>
-                    <TableCell>
-                      {emp.location
-                        ? `${emp.location.city}, ${emp.location.state}`
-                        : "—"}
-                    </TableCell>
-                    <TableCell>
                       <StatusBadge status={emp.status} />
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
-                      {formatIndianDate(emp.dateOfJoining)}
-                    </TableCell>
-                    {canReadSensitive && (
-                      <TableCell className="text-right tabular-nums font-medium">
-                        {formatInr(emp.annualCtcInr)}
-                      </TableCell>
-                    )}
-                  </TableRow>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                      <span className="font-mono">{emp.employeeCode}</span>
+                      <span>{emp.department?.name ?? "—"}</span>
+                      <span>
+                        {emp.location
+                          ? `${emp.location.city}, ${emp.location.state}`
+                          : "—"}
+                      </span>
+                    </div>
+                  </Link>
                 ))}
-              </TableBody>
-            </Table>
+              </div>
+              <div className="hidden md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Employee</TableHead>
+                      <TableHead>Code</TableHead>
+                      <TableHead>Department</TableHead>
+                      <TableHead>Location</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Joined</TableHead>
+                      {canReadSensitive && (
+                        <TableHead className="text-right">Annual CTC</TableHead>
+                      )}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filtered.map((emp) => (
+                      <TableRow key={emp.id}>
+                        <TableCell>
+                          <div className="flex flex-col">
+                            <Link
+                              href={`/people/${emp.id}`}
+                              className="font-medium hover:underline"
+                            >
+                              {emp.firstName} {emp.lastName}
+                            </Link>
+                            <span className="text-xs text-muted-foreground">
+                              {emp.designation}
+                            </span>
+                          </div>
+                        </TableCell>
+                        <TableCell className="font-mono text-xs">
+                          {emp.employeeCode}
+                        </TableCell>
+                        <TableCell>{emp.department?.name ?? "—"}</TableCell>
+                        <TableCell>
+                          {emp.location
+                            ? `${emp.location.city}, ${emp.location.state}`
+                            : "—"}
+                        </TableCell>
+                        <TableCell>
+                          <StatusBadge status={emp.status} />
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground">
+                          {formatIndianDate(emp.dateOfJoining)}
+                        </TableCell>
+                        {canReadSensitive && (
+                          <TableCell className="text-right tabular-nums font-medium">
+                            {formatInr(emp.annualCtcInr)}
+                          </TableCell>
+                        )}
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>
