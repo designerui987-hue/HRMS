@@ -1,7 +1,12 @@
 import { db } from "@/lib/db";
 import type { AuthenticatedSession } from "@/modules/auth/session";
 import { writeAuditLog } from "@/modules/audit/logger";
-import { assertMakerChecker, hasPermission } from "@/modules/rbac/guard";
+import {
+  AuthorizationError,
+  assertMakerChecker,
+  hasPermission,
+} from "@/modules/rbac/guard";
+import { maskBankAccount } from "@/modules/rbac/masking";
 import { PERMISSIONS } from "@/modules/rbac/permissions";
 
 export interface PayrollCalculationInput {
@@ -138,6 +143,21 @@ export async function createPayrollRunForSession(
     throw new Error("Invalid legal entity, payroll period, or salary structure");
   }
 
+  const existingFinalized = await db.payrollRun.findFirst({
+    where: {
+      tenantId: session.tenantId,
+      legalEntityId: legalEntity.id,
+      periodId: period.id,
+      status: { in: ["APPROVED", "LOCKED", "PAID"] },
+    },
+    select: { id: true, status: true },
+  });
+  if (existingFinalized) {
+    throw new Error(
+      `A ${existingFinalized.status} payroll run already exists for ${legalEntity.code} in ${period.label}`
+    );
+  }
+
   const employees = await db.employee.findMany({
     where: {
       tenantId: session.tenantId,
@@ -230,7 +250,20 @@ export async function getPayrollRunDetailForSession(
   session: AuthenticatedSession,
   runId: string
 ) {
-  return db.payrollRun.findFirst({
+  const canInspectRuns =
+    hasPermission(session, PERMISSIONS.PAYROLL_RUN) ||
+    hasPermission(session, PERMISSIONS.PAYROLL_APPROVE) ||
+    hasPermission(session, PERMISSIONS.PAYROLL_DISBURSE) ||
+    hasPermission(session, PERMISSIONS.AUDIT_READ);
+
+  if (!canInspectRuns) {
+    throw new AuthorizationError(
+      "Insufficient permission to inspect organization payroll runs",
+      403
+    );
+  }
+
+  const run = await db.payrollRun.findFirst({
     where: { id: runId, tenantId: session.tenantId },
     include: {
       period: true,
@@ -254,6 +287,34 @@ export async function getPayrollRunDetailForSession(
       },
     },
   });
+
+  if (!run) return null;
+
+  const canReadBank =
+    hasPermission(session, PERMISSIONS.PAYROLL_DISBURSE) ||
+    hasPermission(session, PERMISSIONS.EMPLOYEES_READ_SENSITIVE);
+
+  await writeAuditLog({
+    tenantId: session.tenantId,
+    actorId: session.userId,
+    action: "PAYROLL_RUN_VIEW",
+    entityType: "PayrollRun",
+    entityId: run.id,
+    metadata: { bankUnmasked: canReadBank },
+  });
+
+  return {
+    ...run,
+    payslips: run.payslips.map((p) => ({
+      ...p,
+      employee: {
+        ...p.employee,
+        bankAccountNo: canReadBank
+          ? p.employee.bankAccountNo
+          : maskBankAccount(p.employee.bankAccountNo),
+      },
+    })),
+  };
 }
 
 export async function approvePayrollRunForSession(
@@ -305,6 +366,7 @@ export async function transitionPayrollRunForSession(
     if (run.status !== "APPROVED") {
       throw new Error("Only APPROVED payroll runs can be locked");
     }
+    assertMakerChecker(run.createdById, session.userId);
     const updated = await db.payrollRun.update({
       where: { id: run.id },
       data: { status: "LOCKED", lockedAt: new Date() },

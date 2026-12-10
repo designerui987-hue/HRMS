@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { apiError } from "@/lib/api-response";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { verifyPassword } from "@/modules/auth/password";
 import { createSession, setSessionCookie } from "@/modules/auth/session";
 import { writeAuditLog } from "@/modules/audit/logger";
@@ -15,6 +16,15 @@ export async function POST(req: NextRequest) {
   try {
     const body = loginSchema.parse(await req.json());
     const email = body.email.trim().toLowerCase();
+    const ip = req.headers.get("x-forwarded-for") ?? "127.0.0.1";
+
+    const rl = checkRateLimit(`login:${ip}:${email}`, 10, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Too many login attempts. Please try again shortly." },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+      );
+    }
 
     const user = await db.user.findUnique({
       where: { email },

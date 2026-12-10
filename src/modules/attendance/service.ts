@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import type { AuthenticatedSession } from "@/modules/auth/session";
 import { writeAuditLog } from "@/modules/audit/logger";
-import { hasPermission } from "@/modules/rbac/guard";
+import { AuthorizationError, hasPermission } from "@/modules/rbac/guard";
 import { PERMISSIONS } from "@/modules/rbac/permissions";
 
 /**
@@ -273,18 +273,41 @@ export async function approveRegularizationForSession(
 ) {
   const record = await db.attendanceRecord.findFirst({
     where: { id: recordId, tenantId: session.tenantId },
+    include: { employee: { select: { managerId: true } } },
   });
   if (!record) {
     return null;
   }
+  if (session.employeeId && record.employeeId === session.employeeId) {
+    throw new AuthorizationError(
+      "Cannot approve or reject your own attendance regularization",
+      403
+    );
+  }
+  const isOrgHrApprover = hasPermission(session, PERMISSIONS.EMPLOYEES_WRITE);
+  if (!isOrgHrApprover && record.employee.managerId !== session.employeeId) {
+    throw new AuthorizationError(
+      "Managers can only approve regularizations for their direct reports",
+      403
+    );
+  }
+  if (record.status !== "REGULARIZATION_PENDING") {
+    throw new Error(`Attendance record is not pending regularization (${record.status})`);
+  }
 
   const nextStatus = decision === "APPROVE" ? "REGULARIZED" : "ABSENT";
-  const updated = await db.attendanceRecord.update({
-    where: { id: record.id },
+  const claim = await db.attendanceRecord.updateMany({
+    where: { id: record.id, status: "REGULARIZATION_PENDING" },
     data: {
       status: nextStatus,
       notes: notes ? `${record.notes ?? ""} [Reviewer: ${notes}]`.trim() : record.notes,
     },
+  });
+  if (claim.count === 0) {
+    throw new Error("Attendance regularization was already processed");
+  }
+  const updated = await db.attendanceRecord.findUniqueOrThrow({
+    where: { id: record.id },
   });
 
   await writeAuditLog({

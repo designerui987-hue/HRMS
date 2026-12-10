@@ -61,8 +61,9 @@ describe("Priority 2 — Time & Attendance", () => {
     await db.attendanceRecord.delete({ where: { id: checkedOut.id } });
   });
 
-  it("submits and approves regularization while enforcing tenant isolation", async () => {
+  it("submits and approves regularization while enforcing tenant isolation and self-approval block", async () => {
     const priya = await makeEmployeeSession("employee@meridiancloud.in");
+    const manager = await makeEmployeeSession("manager@meridiancloud.in");
     const apexHr = await makeEmployeeSession("hr@apexfintech.in");
     const testDate = "2026-12-08";
 
@@ -84,6 +85,11 @@ describe("Priority 2 — Time & Attendance", () => {
     expect(submitted.workMinutes).toBe(555);
     expect(submitted.overtimeMins).toBe(15);
 
+    // Self-approval must be blocked
+    await expect(
+      approveRegularizationForSession(priya, submitted.id, "APPROVE")
+    ).rejects.toThrow("own attendance regularization");
+
     // Cross-tenant approver must receive null
     const crossTenant = await approveRegularizationForSession(
       apexHr,
@@ -93,7 +99,7 @@ describe("Priority 2 — Time & Attendance", () => {
     expect(crossTenant).toBeNull();
 
     const approved = await approveRegularizationForSession(
-      priya,
+      manager,
       submitted.id,
       "APPROVE",
       "Verified"

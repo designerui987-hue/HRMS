@@ -101,28 +101,29 @@ export async function applyLeaveForSession(
   }
 
   const year = input.startDate.getUTCFullYear();
-  const balance = await db.leaveBalance.findUnique({
-    where: {
-      employeeId_leaveTypeId_year: {
-        employeeId: session.employeeId,
-        leaveTypeId: input.leaveTypeId,
-        year,
-      },
-    },
-  });
-
-  if (!balance) {
-    throw new Error(`No leave balance allocated for ${leaveType.name} in ${year}`);
-  }
-
-  const available = balance.allocated - balance.used - balance.pending;
-  if (available < input.days) {
-    throw new Error(
-      `Insufficient ${leaveType.code} balance: ${available} days available, requested ${input.days}`
-    );
-  }
 
   const request = await db.$transaction(async (tx) => {
+    const balance = await tx.leaveBalance.findUnique({
+      where: {
+        employeeId_leaveTypeId_year: {
+          employeeId: session.employeeId!,
+          leaveTypeId: input.leaveTypeId,
+          year,
+        },
+      },
+    });
+
+    if (!balance) {
+      throw new Error(`No leave balance allocated for ${leaveType.name} in ${year}`);
+    }
+
+    const available = balance.allocated - balance.used - balance.pending;
+    if (available < input.days) {
+      throw new Error(
+        `Insufficient ${leaveType.code} balance: ${available} days available, requested ${input.days}`
+      );
+    }
+
     const created = await tx.leaveRequest.create({
       data: {
         tenantId: session.tenantId,
@@ -164,6 +165,7 @@ export async function decideLeaveRequestForSession(
 ) {
   const existing = await db.leaveRequest.findFirst({
     where: { id: requestId, tenantId: session.tenantId },
+    include: { employee: { select: { managerId: true } } },
   });
   if (!existing) {
     return null;
@@ -175,16 +177,33 @@ export async function decideLeaveRequestForSession(
     throw new AuthorizationError("Cannot approve or reject your own leave request", 403);
   }
 
+  const isOrgHrApprover =
+    hasPermission(session, PERMISSIONS.EMPLOYEES_WRITE) ||
+    hasPermission(session, PERMISSIONS.LEAVE_POLICY_WRITE);
+  if (!isOrgHrApprover && existing.employee.managerId !== session.employeeId) {
+    throw new AuthorizationError(
+      "Managers can only approve leave requests for their direct reports",
+      403
+    );
+  }
+
   const year = existing.startDate.getUTCFullYear();
   const updated = await db.$transaction(async (tx) => {
-    const reqRecord = await tx.leaveRequest.update({
-      where: { id: existing.id },
+    const claim = await tx.leaveRequest.updateMany({
+      where: { id: existing.id, status: "PENDING" },
       data: {
         status: decision,
         approverId: session.userId,
         decisionNote: decisionNote ?? null,
         decidedAt: new Date(),
       },
+    });
+    if (claim.count === 0) {
+      throw new Error("Leave request was already processed");
+    }
+
+    const reqRecord = await tx.leaveRequest.findUniqueOrThrow({
+      where: { id: existing.id },
     });
 
     const balance = await tx.leaveBalance.findUnique({

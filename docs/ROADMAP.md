@@ -23,7 +23,12 @@
 - [x] Leave types, balances, transactional apply/cancel, manager approvals, and holiday calendar (`/leave`)
 - [x] Configurable India-first payroll engine with versioned salary structures, maker-checker runs, payslips, and bank CSV export (`/payroll`)
 
-## Phase 4 — Talent
+## Post-Phase-3 Audit & Hardening (Completed)
+- [x] Security, concurrency, RBAC, and payroll safety audit ([POST_PHASE_3_AUDIT.md](POST_PHASE_3_AUDIT.md))
+- [x] Remediated payroll run RBAC/bank masking, concurrent leave underflow, manager approval scoping, and login rate limiting ([SECURITY_REMEDIATION.md](SECURITY_REMEDIATION.md))
+- [x] Documented versioned effective-dated India payroll engine architecture ([PAYROLL_ENGINE_DESIGN.md](PAYROLL_ENGINE_DESIGN.md))
+
+## Phase 4 — Talent (Next)
 - Recruitment / ATS (requisitions, candidates, pipeline, interviews, offers, hire conversion)
 - Onboarding checklists & IT/asset provisioning tasks
 - Performance management (OKRs, review cycles, self/manager assessments) & L&D

@@ -186,6 +186,16 @@ export async function getEmployeeProfileForSession(
     return null;
   }
 
+  if (canReadSensitive) {
+    await writeAuditLog({
+      tenantId: session.tenantId,
+      actorId: session.userId,
+      action: "EMPLOYEE_VIEW_SENSITIVE",
+      entityType: "Employee",
+      entityId: employee.id,
+    });
+  }
+
   return applySensitiveMasking(employee, canReadSensitive);
 }
 
