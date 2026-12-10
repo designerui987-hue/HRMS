@@ -18,10 +18,10 @@
 - [x] Employee lifecycle transitions (probation confirmation, promotion, transfer, compensation revision, notice, exit) with chronological timeline
 - [x] Interactive organization chart (`/people/org-chart`) with expand/collapse and search highlighting
 
-## Phase 3 — Time, Leave & India-First Payroll
-- Attendance check-in/check-out, shift management, regularization & overtime
-- Leave types, regional policies, holiday calendars, accrual & manager approval
-- Configurable India-first payroll engine (versioned effective-dated rules, maker-checker runs, payslips, bank export)
+## Phase 3 — Time, Leave & India-First Payroll (Completed)
+- [x] Attendance check-in/check-out (IST), daily register, regularization & approval, and shift schedules (`/attendance`)
+- [x] Leave types, balances, transactional apply/cancel, manager approvals, and holiday calendar (`/leave`)
+- [x] Configurable India-first payroll engine with versioned salary structures, maker-checker runs, payslips, and bank CSV export (`/payroll`)
 
 ## Phase 4 — Talent
 - Recruitment / ATS (requisitions, candidates, pipeline, interviews, offers, hire conversion)
