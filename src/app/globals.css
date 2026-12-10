@@ -155,4 +155,31 @@
       scroll-behavior: auto !important;
     }
   }
+  body {
+    min-width: 320px;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 18%, transparent);
+    color: var(--foreground);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  button, a, input, textarea, select {
+    -webkit-tap-highlight-color: transparent;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button, a, [role="button"] {
+      transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+      transition-duration: 150ms;
+      transition-timing-function: ease-out;
+    }
+  }
 }
