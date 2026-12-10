@@ -1,0 +1,591 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// 1. MULTI-TENANCY & ORGANIZATION STRUCTURE
+// ==========================================
+
+model Tenant {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  industry  String   @default("IT & Technology")
+  status    String   @default("ACTIVE") // ACTIVE, SUSPENDED
+  plan      String   @default("ENTERPRISE")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organizations  Organization[]
+  legalEntities  LegalEntity[]
+  businessUnits  BusinessUnit[]
+  departments    Department[]
+  locations      Location[]
+  users          User[]
+  sessions       Session[]
+  roles          Role[]
+  employees      Employee[]
+  shifts         Shift[]
+  attendance     AttendanceRecord[]
+  leaveTypes     LeaveType[]
+  leaveBalances  LeaveBalance[]
+  leaveRequests  LeaveRequest[]
+  holidays       Holiday[]
+  salaryStructs  SalaryStructure[]
+  payrollPeriods PayrollPeriod[]
+  payrollRuns    PayrollRun[]
+  payslips       Payslip[]
+  notifications  Notification[]
+  auditLogs      AuditLog[]
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  tenantId  String
+  name      String
+  code      String
+  timezone  String   @default("Asia/Kolkata")
+  currency  String   @default("INR")
+  locale    String   @default("en-IN")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant        Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  legalEntities LegalEntity[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+}
+
+model LegalEntity {
+  id             String   @id @default(cuid())
+  tenantId       String
+  organizationId String
+  name           String
+  code           String
+  cin            String?
+  pan            String?
+  tan            String?
+  pfCode         String?
+  esiCode        String?
+  ptState        String   @default("Karnataka")
+  registeredAddr String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  organization  Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employees     Employee[]
+  payrollRuns   PayrollRun[]
+  holidays      Holiday[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+}
+
+model BusinessUnit {
+  id        String   @id @default(cuid())
+  tenantId  String
+  name      String
+  code      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  departments Department[]
+  employees   Employee[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+}
+
+model Department {
+  id             String   @id @default(cuid())
+  tenantId       String
+  businessUnitId String?
+  name           String
+  code           String
+  headEmployeeId String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  businessUnit BusinessUnit? @relation(fields: [businessUnitId], references: [id])
+  employees    Employee[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+}
+
+model Location {
+  id        String   @id @default(cuid())
+  tenantId  String
+  name      String
+  code      String
+  city      String
+  state     String
+  country   String   @default("India")
+  timezone  String   @default("Asia/Kolkata")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employees Employee[]
+  holidays  Holiday[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+}
+
+// ==========================================
+// 2. AUTHENTICATION & RBAC
+// ==========================================
+
+model User {
+  id             String    @id @default(cuid())
+  tenantId       String
+  email          String    @unique
+  name           String
+  passwordHash   String
+  avatarUrl      String?
+  isActive       Boolean   @default(true)
+  isPlatformUser Boolean   @default(false)
+  mfaEnabled     Boolean   @default(false)
+  lastLoginAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  sessions      Session[]
+  userRoles     UserRole[]
+  employee      Employee?
+  notifications Notification[]
+  auditLogs     AuditLog[]
+
+  @@index([tenantId])
+  @@index([email])
+}
+
+model Session {
+  id                  String   @id @default(cuid())
+  userId              String
+  tenantId            String
+  activeLegalEntityId String?
+  tokenHash           String   @unique
+  expiresAt           DateTime
+  userAgent           String?
+  ipAddress           String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tenantId])
+  @@index([expiresAt])
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  tenantId    String?  // null = system-wide template role
+  code        String
+  name        String
+  description String?
+  isSystem    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant          Tenant?          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  rolePermissions RolePermission[]
+  userRoles       UserRole[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  code        String   @unique // e.g., "employees:read", "payroll:approve"
+  module      String
+  action      String
+  description String?
+  createdAt   DateTime @default(now())
+
+  rolePermissions RolePermission[]
+}
+
+model RolePermission {
+  id           String @id @default(cuid())
+  roleId       String
+  permissionId String
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+}
+
+model UserRole {
+  id            String  @id @default(cuid())
+  userId        String
+  roleId        String
+  legalEntityId String? // Optional scope restriction
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId, legalEntityId])
+  @@index([userId])
+}
+
+// ==========================================
+// 3. CORE HR & EMPLOYEE LIFECYCLE
+// ==========================================
+
+model Employee {
+  id              String    @id @default(cuid())
+  tenantId        String
+  userId          String?   @unique
+  legalEntityId   String
+  businessUnitId  String?
+  departmentId    String?
+  locationId      String?
+  managerId       String?
+  employeeCode    String
+  firstName       String
+  lastName        String
+  workEmail       String
+  personalEmail   String?
+  phone           String?
+  designation     String
+  grade           String?
+  employmentType  String    @default("FULL_TIME") // FULL_TIME, CONTRACT, INTERN
+  status          String    @default("ACTIVE") // ONBOARDING, PROBATION, ACTIVE, NOTICE, EXITED
+  dateOfJoining   DateTime
+  probationEndAt  DateTime?
+  dateOfExit      DateTime?
+  // Sensitive India-first fields (masked unless authorized)
+  panNumber       String?
+  aadhaarLast4    String?
+  uanNumber       String?
+  bankName        String?
+  bankAccountNo   String?
+  ifscCode        String?
+  annualCtcInr    Int       @default(0)
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  tenant         Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user           User?              @relation(fields: [userId], references: [id])
+  legalEntity    LegalEntity        @relation(fields: [legalEntityId], references: [id])
+  businessUnit   BusinessUnit?      @relation(fields: [businessUnitId], references: [id])
+  department     Department?        @relation(fields: [departmentId], references: [id])
+  location       Location?          @relation(fields: [locationId], references: [id])
+  manager        Employee?          @relation("EmployeeManager", fields: [managerId], references: [id])
+  directReports  Employee[]         @relation("EmployeeManager")
+  records        EmploymentRecord[]
+  documents      EmployeeDocument[]
+  attendance     AttendanceRecord[]
+  leaveBalances  LeaveBalance[]
+  leaveRequests  LeaveRequest[]
+  payslips       Payslip[]
+
+  @@unique([tenantId, employeeCode])
+  @@unique([tenantId, workEmail])
+  @@index([tenantId])
+  @@index([departmentId])
+  @@index([managerId])
+  @@index([status])
+}
+
+model EmploymentRecord {
+  id            String   @id @default(cuid())
+  employeeId    String
+  eventType     String   // HIRE, CONFIRMATION, PROMOTION, TRANSFER, COMPENSATION_REVISION, EXIT
+  effectiveDate DateTime
+  designation   String
+  department    String?
+  annualCtcInr  Int?
+  notes         String?
+  createdAt     DateTime @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId])
+}
+
+model EmployeeDocument {
+  id           String    @id @default(cuid())
+  employeeId   String
+  title        String
+  category     String    // OFFER_LETTER, ID_PROOF, PAN, AADHAAR, TAX, PAYSLIP
+  fileUrl      String
+  version      Int       @default(1)
+  isRestricted Boolean   @default(true)
+  expiresAt    DateTime?
+  createdAt    DateTime  @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId])
+}
+
+// ==========================================
+// 4. TIME, ATTENDANCE & LEAVE
+// ==========================================
+
+model Shift {
+  id             String   @id @default(cuid())
+  tenantId       String
+  name           String
+  code           String
+  startTime      String   // "09:30"
+  endTime        String   // "18:30"
+  graceMinutes   Int      @default(15)
+  weeklyOffDays  String   @default("SAT,SUN")
+  createdAt      DateTime @default(now())
+
+  tenant     Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  attendance AttendanceRecord[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+}
+
+model AttendanceRecord {
+  id           String    @id @default(cuid())
+  tenantId     String
+  employeeId   String
+  shiftId      String?
+  date         DateTime
+  checkInAt    DateTime?
+  checkOutAt   DateTime?
+  workMinutes  Int       @default(0)
+  overtimeMins Int       @default(0)
+  status       String    @default("PRESENT") // PRESENT, HALF_DAY, ABSENT, ON_LEAVE, REGULARIZED
+  source       String    @default("WEB") // WEB, PWA, BIOMETRIC
+  notes        String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  shift    Shift?   @relation(fields: [shiftId], references: [id])
+
+  @@unique([employeeId, date])
+  @@index([tenantId, date])
+}
+
+model Holiday {
+  id            String   @id @default(cuid())
+  tenantId      String
+  legalEntityId String?
+  locationId    String?
+  name          String
+  date          DateTime
+  isOptional    Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  legalEntity LegalEntity? @relation(fields: [legalEntityId], references: [id])
+  location    Location?    @relation(fields: [locationId], references: [id])
+
+  @@index([tenantId, date])
+}
+
+model LeaveType {
+  id               String  @id @default(cuid())
+  tenantId         String
+  code             String  // CL, SL, EL, COMP_OFF
+  name             String
+  annualQuota      Float
+  carryForwardMax  Float   @default(0)
+  encashable       Boolean @default(false)
+  requiresApproval Boolean @default(true)
+
+  tenant   Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  balances LeaveBalance[]
+  requests LeaveRequest[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+}
+
+model LeaveBalance {
+  id          String @id @default(cuid())
+  tenantId    String
+  employeeId  String
+  leaveTypeId String
+  year        Int
+  allocated   Float
+  used        Float  @default(0)
+  pending     Float  @default(0)
+
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employee  Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveType LeaveType @relation(fields: [leaveTypeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, leaveTypeId, year])
+  @@index([tenantId])
+}
+
+model LeaveRequest {
+  id           String    @id @default(cuid())
+  tenantId     String
+  employeeId   String
+  leaveTypeId  String
+  startDate    DateTime
+  endDate      DateTime
+  days         Float
+  reason       String
+  status       String    @default("PENDING") // PENDING, APPROVED, REJECTED, CANCELLED
+  approverId   String?
+  decisionNote String?
+  decidedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employee  Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveType LeaveType @relation(fields: [leaveTypeId], references: [id])
+
+  @@index([tenantId, status])
+  @@index([employeeId])
+}
+
+// ==========================================
+// 5. INDIA-FIRST PAYROLL FOUNDATIONS
+// ==========================================
+
+model SalaryStructure {
+  id             String   @id @default(cuid())
+  tenantId       String
+  name           String
+  code           String
+  basicPct       Float    @default(50)
+  hraPct         Float    @default(40) // % of Basic
+  pfApplicable   Boolean  @default(true)
+  esiApplicable  Boolean  @default(false)
+  ptApplicable   Boolean  @default(true)
+  effectiveFrom  DateTime
+  version        Int      @default(1)
+  isDemoDefaults Boolean  @default(true)
+  createdAt      DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, code, version])
+  @@index([tenantId])
+}
+
+model PayrollPeriod {
+  id        String   @id @default(cuid())
+  tenantId  String
+  label     String   // e.g. "Dec 2026"
+  year      Int
+  month     Int
+  startDate DateTime
+  endDate   DateTime
+  status    String   @default("OPEN") // OPEN, LOCKED, PAID
+
+  tenant Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  runs   PayrollRun[]
+
+  @@unique([tenantId, year, month])
+  @@index([tenantId])
+}
+
+model PayrollRun {
+  id            String    @id @default(cuid())
+  tenantId      String
+  legalEntityId String
+  periodId      String
+  status        String    @default("DRAFT") // DRAFT, VALIDATED, PENDING_APPROVAL, APPROVED, LOCKED, PAID
+  totalGrossInr Int       @default(0)
+  totalDedInr   Int       @default(0)
+  totalNetInr   Int       @default(0)
+  employeeCount Int       @default(0)
+  createdById   String
+  approvedById  String?
+  approvedAt    DateTime?
+  lockedAt      DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  tenant      Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  legalEntity LegalEntity   @relation(fields: [legalEntityId], references: [id])
+  period      PayrollPeriod @relation(fields: [periodId], references: [id])
+  payslips    Payslip[]
+
+  @@index([tenantId, periodId])
+}
+
+model Payslip {
+  id           String   @id @default(cuid())
+  tenantId     String
+  payrollRunId String
+  employeeId   String
+  basicInr     Int
+  hraInr       Int
+  specialInr   Int
+  grossInr     Int
+  pfEmployee   Int
+  ptInr        Int
+  tdsInr       Int
+  netPayInr    Int
+  isDemoCalc   Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  payrollRun PayrollRun @relation(fields: [payrollRunId], references: [id], onDelete: Cascade)
+  employee   Employee   @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([payrollRunId, employeeId])
+  @@index([tenantId, employeeId])
+}
+
+// ==========================================
+// 6. NOTIFICATIONS & IMMUTABLE AUDIT LOGS
+// ==========================================
+
+model Notification {
+  id        String   @id @default(cuid())
+  tenantId  String
+  userId    String
+  title     String
+  body      String
+  category  String   @default("SYSTEM")
+  actionUrl String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, userId, isRead])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  tenantId   String
+  actorId    String?
+  action     String   // e.g., "AUTH_LOGIN", "EMPLOYEE_VIEW_SENSITIVE", "PAYROLL_APPROVE"
+  entityType String
+  entityId   String?
+  metadata   String?  // JSON string
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  actor  User?  @relation(fields: [actorId], references: [id])
+
+  @@index([tenantId, createdAt])
+  @@index([actorId])
+}
