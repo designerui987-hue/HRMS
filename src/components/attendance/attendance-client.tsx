@@ -487,42 +487,45 @@ export function AttendanceClient({
                   </EmptyHeader>
                 </Empty>
               ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Date</TableHead>
-                      <TableHead>Check-In</TableHead>
-                      <TableHead>Check-Out</TableHead>
-                      <TableHead>Duration</TableHead>
-                      <TableHead>Source</TableHead>
-                      <TableHead>Status</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
+                <>
+                  <div className="grid gap-2.5 md:hidden">
                     {myHistory.map((row) => (
-                      <TableRow key={row.id}>
-                        <TableCell className="font-medium">
-                          {formatIndianDate(row.date)}
-                        </TableCell>
-                        <TableCell className="tabular-nums">
-                          {formatTimeIst(row.checkInAt)}
-                        </TableCell>
-                        <TableCell className="tabular-nums">
-                          {formatTimeIst(row.checkOutAt)}
-                        </TableCell>
-                        <TableCell className="tabular-nums">
-                          {formatDuration(row.workMinutes)}
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="outline">{row.source}</Badge>
-                        </TableCell>
-                        <TableCell>
+                      <div key={row.id} className="rounded-xl border border-border/80 bg-background p-3.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-semibold">{formatIndianDate(row.date)}</span>
                           <StatusBadge status={row.status} />
-                        </TableCell>
-                      </TableRow>
+                        </div>
+                        <div className="mt-3 grid grid-cols-2 gap-3">
+                          <div><p className="text-[11px] text-muted-foreground">Check in</p><p className="mt-0.5 text-sm font-medium tabular-nums">{formatTimeIst(row.checkInAt)}</p></div>
+                          <div><p className="text-[11px] text-muted-foreground">Check out</p><p className="mt-0.5 text-sm font-medium tabular-nums">{formatTimeIst(row.checkOutAt)}</p></div>
+                          <div><p className="text-[11px] text-muted-foreground">Duration</p><p className="mt-0.5 text-sm font-medium tabular-nums">{formatDuration(row.workMinutes)}</p></div>
+                          <div><p className="text-[11px] text-muted-foreground">Source</p><p className="mt-0.5 text-sm font-medium">{row.source}</p></div>
+                        </div>
+                      </div>
                     ))}
-                  </TableBody>
-                </Table>
+                  </div>
+                  <div className="hidden md:block">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Date</TableHead><TableHead>Check-In</TableHead><TableHead>Check-Out</TableHead><TableHead>Duration</TableHead><TableHead>Source</TableHead><TableHead>Status</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {myHistory.map((row) => (
+                          <TableRow key={row.id}>
+                            <TableCell className="font-medium">{formatIndianDate(row.date)}</TableCell>
+                            <TableCell className="tabular-nums">{formatTimeIst(row.checkInAt)}</TableCell>
+                            <TableCell className="tabular-nums">{formatTimeIst(row.checkOutAt)}</TableCell>
+                            <TableCell className="tabular-nums">{formatDuration(row.workMinutes)}</TableCell>
+                            <TableCell><Badge variant="outline">{row.source}</Badge></TableCell>
+                            <TableCell><StatusBadge status={row.status} /></TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </>
               )}
             </CardContent>
           </Card>
