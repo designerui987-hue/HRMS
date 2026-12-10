@@ -213,17 +213,17 @@ export function AppShell({
 
   return (
     <SidebarProvider>
-      <Sidebar collapsible="icon">
-        <SidebarHeader className="border-b border-sidebar-border px-3 py-3">
+      <Sidebar collapsible="icon" className="border-r border-sidebar-border/80">
+        <SidebarHeader className="border-b border-sidebar-border/80 bg-sidebar px-3 py-4">
           <Link
             href="/dashboard"
             className="flex items-center gap-2.5 text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
           >
-            <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground text-[11px] font-semibold tracking-tight">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground text-[11px] font-bold tracking-tight shadow-sm shadow-primary/20">
               VO
             </div>
             <div className="flex flex-col overflow-hidden group-data-[collapsible=icon]:hidden">
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5",>
                 <span className="truncate text-sm font-semibold leading-none tracking-tight">
                   VetanOS
                 </span>
@@ -260,7 +260,7 @@ export function AppShell({
                             <SidebarMenuButton
                               isActive={isActive}
                               tooltip={item.label}
-                              className="h-8 text-[13px]"
+                              className="h-9 rounded-md text-[13px] transition-colors data-[active=true]:font-semibold data-[active=true]:shadow-sm"
                               render={<Link href={item.href} />}
                             >
                               <Icon />
@@ -277,7 +277,7 @@ export function AppShell({
           )}
         </SidebarContent>
 
-        <SidebarFooter className="border-t border-sidebar-border p-2">
+        <SidebarFooter className="border-t border-sidebar-border/80 bg-sidebar p-3">
           <div className="flex items-center gap-2.5 px-1.5 py-1 group-data-[collapsible=icon]:justify-center">
             <Avatar className="size-7">
               <AvatarFallback className="text-[11px] font-medium">
@@ -296,7 +296,7 @@ export function AppShell({
       </Sidebar>
 
       <SidebarInset>
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-3 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/85">
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border/80 bg-background/90 px-3 backdrop-blur-xl supports-[backdrop-filter]:bg-background/80 sm:px-5">
           <div className="flex items-center gap-2 min-w-0">
             <SidebarTrigger aria-label="Toggle navigation sidebar" />
             <Separator orientation="vertical" className="h-4" />
