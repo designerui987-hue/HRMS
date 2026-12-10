@@ -12,11 +12,13 @@ import {
   Building2,
   CalendarClock,
   CalendarDays,
+  Check,
   CheckCircle2,
   ChevronDown,
   Command as CommandIcon,
   FileText,
   FolderKanban,
+  GitBranch,
   HelpCircle,
   IndianRupee,
   Laptop,
@@ -37,7 +39,7 @@ import {
 } from "lucide-react";
 import type { AuthenticatedSession } from "@/modules/auth/session";
 import { filterNavItems, type NavItem } from "@/config/navigation";
-import { getInitials } from "@/lib/format";
+import { formatIndianDateTime, getInitials } from "@/lib/format";
 import { useTheme } from "@/components/providers/theme-provider";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -57,6 +59,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandSeparator,
 } from "@/components/ui/command";
 import {
   DropdownMenu,
@@ -115,10 +118,21 @@ export interface LegalEntityOption {
   ptState: string;
 }
 
+export interface ShellNotification {
+  id: string;
+  title: string;
+  body: string;
+  category: string;
+  actionUrl: string | null;
+  isRead: boolean;
+  createdAt: string;
+}
+
 interface AppShellProps {
   session: AuthenticatedSession;
   legalEntities: LegalEntityOption[];
   unreadCount?: number;
+  notifications?: ShellNotification[];
   children: React.ReactNode;
 }
 
@@ -126,6 +140,7 @@ export function AppShell({
   session,
   legalEntities,
   unreadCount = 0,
+  notifications = [],
   children,
 }: AppShellProps) {
   const pathname = usePathname();
@@ -193,30 +208,37 @@ export function AppShell({
         <SidebarHeader className="border-b border-sidebar-border px-3 py-3">
           <Link
             href="/dashboard"
-            className="flex items-center gap-2.5 text-sidebar-foreground"
+            className="flex items-center gap-2.5 text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
           >
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground text-xs font-semibold tracking-tight">
+            <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground text-[11px] font-semibold tracking-tight">
               VO
             </div>
             <div className="flex flex-col overflow-hidden group-data-[collapsible=icon]:hidden">
-              <span className="truncate text-sm font-semibold leading-none">
-                VetanOS
-              </span>
-              <span className="truncate text-xs text-muted-foreground mt-1">
+              <div className="flex items-center gap-1.5">
+                <span className="truncate text-sm font-semibold leading-none tracking-tight">
+                  VetanOS
+                </span>
+                <span className="rounded bg-muted px-1 py-0.5 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+                  HRMS
+                </span>
+              </div>
+              <span className="truncate text-[11px] text-muted-foreground mt-1">
                 {session.tenantName}
               </span>
             </div>
           </Link>
         </SidebarHeader>
 
-        <SidebarContent>
+        <SidebarContent className="gap-1 py-2">
           {(Object.keys(groupedNav) as Array<NavItem["group"]>).map(
             (groupName) => {
               const items = groupedNav[groupName];
               if (items.length === 0) return null;
               return (
-                <SidebarGroup key={groupName}>
-                  <SidebarGroupLabel>{groupName}</SidebarGroupLabel>
+                <SidebarGroup key={groupName} className="py-1">
+                  <SidebarGroupLabel className="text-[11px] font-medium tracking-wider text-muted-foreground/80">
+                    {groupName}
+                  </SidebarGroupLabel>
                   <SidebarGroupContent>
                     <SidebarMenu>
                       {items.map((item) => {
@@ -229,6 +251,7 @@ export function AppShell({
                             <SidebarMenuButton
                               isActive={isActive}
                               tooltip={item.label}
+                              className="h-8 text-[13px]"
                               render={<Link href={item.href} />}
                             >
                               <Icon />
@@ -246,9 +269,9 @@ export function AppShell({
         </SidebarContent>
 
         <SidebarFooter className="border-t border-sidebar-border p-2">
-          <div className="flex items-center gap-2 px-1 py-1 group-data-[collapsible=icon]:justify-center">
+          <div className="flex items-center gap-2.5 px-1.5 py-1 group-data-[collapsible=icon]:justify-center">
             <Avatar className="size-7">
-              <AvatarFallback className="text-xs">
+              <AvatarFallback className="text-[11px] font-medium">
                 {getInitials(session.name)}
               </AvatarFallback>
             </Avatar>
@@ -264,7 +287,7 @@ export function AppShell({
       </Sidebar>
 
       <SidebarInset>
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-3 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-3 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/85">
           <div className="flex items-center gap-2 min-w-0">
             <SidebarTrigger aria-label="Toggle navigation sidebar" />
             <Separator orientation="vertical" className="h-4" />
@@ -277,22 +300,24 @@ export function AppShell({
                 </BreadcrumbItem>
                 <BreadcrumbSeparator className="hidden sm:inline-flex" />
                 <BreadcrumbItem>
-                  <BreadcrumbPage>{currentNav?.label ?? "Overview"}</BreadcrumbPage>
+                  <BreadcrumbPage className="font-medium">
+                    {currentNav?.label ?? "Overview"}
+                  </BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <Button
               variant="outline"
               size="sm"
-              className="hidden md:inline-flex gap-2 text-muted-foreground"
+              className="hidden md:inline-flex h-8 gap-2 text-xs text-muted-foreground font-normal"
               onClick={() => setCommandOpen(true)}
             >
               <Search data-icon="inline-start" />
               <span>Search or jump...</span>
-              <kbd className="pointer-events-none inline-flex h-5 items-center gap-0.5 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+              <kbd className="pointer-events-none inline-flex h-4 items-center gap-0.5 rounded border bg-muted px-1 font-mono text-[10px] font-medium text-muted-foreground">
                 <CommandIcon className="size-2.5" />K
               </kbd>
             </Button>
@@ -300,7 +325,7 @@ export function AppShell({
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden"
+              className="md:hidden size-8"
               aria-label="Open command search"
               onClick={() => setCommandOpen(true)}
             >
@@ -311,7 +336,11 @@ export function AppShell({
               <DropdownMenu>
                 <DropdownMenuTrigger
                   render={
-                    <Button variant="outline" size="sm" className="hidden lg:inline-flex" />
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="hidden lg:inline-flex h-8 text-xs font-normal"
+                    />
                   }
                 >
                   <Building2 data-icon="inline-start" />
@@ -329,11 +358,16 @@ export function AppShell({
                         key={entity.id}
                         onClick={() => handleEntitySwitch(entity.id)}
                       >
-                        <div className="flex flex-col">
-                          <span className="text-xs font-medium">{entity.name}</span>
-                          <span className="text-[11px] text-muted-foreground">
-                            {entity.code} · PT State: {entity.ptState}
-                          </span>
+                        <div className="flex w-full items-center justify-between gap-2">
+                          <div className="flex flex-col">
+                            <span className="text-xs font-medium">{entity.name}</span>
+                            <span className="text-[11px] text-muted-foreground">
+                              {entity.code} · PT: {entity.ptState}
+                            </span>
+                          </div>
+                          {entity.id === activeEntityId && (
+                            <Check className="size-3.5 text-primary shrink-0" />
+                          )}
                         </div>
                       </DropdownMenuItem>
                     ))}
@@ -342,24 +376,73 @@ export function AppShell({
               </DropdownMenu>
             )}
 
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Notifications"
-              render={<Link href="/dashboard#notifications" />}
-            >
-              <div className="relative">
-                <Bell className="size-4" />
-                {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 flex size-2 rounded-full bg-primary" />
-                )}
-              </div>
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-8"
+                    aria-label="Notifications"
+                  />
+                }
+              >
+                <div className="relative">
+                  <Bell className="size-4" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-0.5 -right-0.5 flex size-2 rounded-full bg-primary" />
+                  )}
+                </div>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-80">
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel className="flex items-center justify-between">
+                    <span>Notifications</span>
+                    {unreadCount > 0 && (
+                      <Badge variant="secondary" className="text-[10px]">
+                        {unreadCount} unread
+                      </Badge>
+                    )}
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {notifications.length === 0 ? (
+                    <div className="px-3 py-4 text-center text-xs text-muted-foreground">
+                      No recent notifications
+                    </div>
+                  ) : (
+                    notifications.map((n) => (
+                      <DropdownMenuItem
+                        key={n.id}
+                        render={
+                          <Link href={n.actionUrl ?? "/dashboard#notifications"} />
+                        }
+                      >
+                        <div className="flex flex-col gap-0.5 py-0.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-medium">{n.title}</span>
+                            <span className="text-[10px] text-muted-foreground">
+                              {n.category}
+                            </span>
+                          </div>
+                          <p className="line-clamp-2 text-[11px] text-muted-foreground">
+                            {n.body}
+                          </p>
+                          <span className="text-[10px] text-muted-foreground/80">
+                            {formatIndianDateTime(n.createdAt)}
+                          </span>
+                        </div>
+                      </DropdownMenuItem>
+                    ))
+                  )}
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
 
             <Button
               variant="ghost"
               size="icon"
-              aria-label="HR Help & Documentation"
+              className="size-8"
+              aria-label="HR Help Desk"
               render={<Link href="/helpdesk" />}
             >
               <HelpCircle />
@@ -368,6 +451,7 @@ export function AppShell({
             <Button
               variant="ghost"
               size="icon"
+              className="size-8"
               aria-label={
                 theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
               }
@@ -382,13 +466,13 @@ export function AppShell({
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="gap-2 pl-1.5 pr-2"
+                    className="h-8 gap-2 pl-1.5 pr-2"
                     aria-label="User profile menu"
                   />
                 }
               >
                 <Avatar className="size-6">
-                  <AvatarFallback className="text-[11px]">
+                  <AvatarFallback className="text-[10px] font-medium">
                     {getInitials(session.name)}
                   </AvatarFallback>
                 </Avatar>
@@ -404,7 +488,7 @@ export function AppShell({
                       <span className="text-[11px] font-normal text-muted-foreground">
                         {session.email}
                       </span>
-                      <div className="mt-1 flex flex-wrap gap-1">
+                      <div className="mt-1.5 flex flex-wrap gap-1">
                         {session.roles.map((r) => (
                           <Badge key={r} variant="secondary" className="text-[10px]">
                             {r.replaceAll("_", " ")}
@@ -427,13 +511,15 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 md:p-6">{children}</main>
+        <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 md:p-6">
+          {children}
+        </main>
       </SidebarInset>
 
       <CommandDialog open={commandOpen} onOpenChange={setCommandOpen}>
-        <CommandInput placeholder="Search modules, employees, or actions..." />
+        <CommandInput placeholder="Search modules or jump to action..." />
         <CommandList>
-          <CommandEmpty>No matching module found.</CommandEmpty>
+          <CommandEmpty>No matching module or action found.</CommandEmpty>
           <CommandGroup heading="Navigation">
             {navItems.map((item) => {
               const Icon = NAV_ICONS[item.id] ?? FolderKanban;
@@ -450,6 +536,33 @@ export function AppShell({
                 </CommandItem>
               );
             })}
+          </CommandGroup>
+          <CommandSeparator />
+          <CommandGroup heading="Quick Actions">
+            {session.permissions.includes("org:read") && (
+              <CommandItem
+                onSelect={() => {
+                  setCommandOpen(false);
+                  router.push("/people/org-chart");
+                }}
+              >
+                <GitBranch className="mr-2 size-4" />
+                <span>View Organization Chart</span>
+              </CommandItem>
+            )}
+            <CommandItem
+              onSelect={() => {
+                setCommandOpen(false);
+                toggleTheme();
+              }}
+            >
+              {theme === "dark" ? (
+                <Sun className="mr-2 size-4" />
+              ) : (
+                <Moon className="mr-2 size-4" />
+              )}
+              <span>Toggle {theme === "dark" ? "Light" : "Dark"} Theme</span>
+            </CommandItem>
           </CommandGroup>
         </CommandList>
       </CommandDialog>

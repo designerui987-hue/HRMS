@@ -2,6 +2,8 @@ import { db } from "@/lib/db";
 import { requireSession } from "@/modules/rbac/guard";
 import { formatIndianDate, formatInr } from "@/lib/format";
 import { maskBankAccount, maskPan } from "@/modules/rbac/masking";
+import { PageHeader } from "@/components/shared/page-header";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -32,12 +34,11 @@ export default async function WorkspacePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">My Workspace</h1>
-        <p className="text-sm text-muted-foreground">
-          Self-service profile, leave balances, and employment summary
-        </p>
-      </div>
+      <PageHeader
+        title="My Workspace"
+        badge={employee?.employeeCode}
+        description="Self-service profile, leave balances, and employment summary"
+      />
 
       {!employee ? (
         <Card>
@@ -62,7 +63,7 @@ export default async function WorkspacePage() {
                     {employee.designation} · {employee.employeeCode}
                   </CardDescription>
                 </div>
-                <Badge variant="secondary">{employee.status}</Badge>
+                <StatusBadge status={employee.status} />
               </div>
             </CardHeader>
             <CardContent className="grid gap-3 text-sm sm:grid-cols-2">

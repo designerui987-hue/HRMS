@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { GitBranch, Plus, Search, ShieldAlert, UserPlus } from "lucide-react";
 import { formatIndianDate, formatInr } from "@/lib/format";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -395,7 +395,7 @@ export function PeopleDirectory({
             </div>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="overflow-x-auto">
           {filtered.length === 0 ? (
             <Empty>
               <EmptyHeader>
@@ -446,13 +446,7 @@ export function PeopleDirectory({
                         : "—"}
                     </TableCell>
                     <TableCell>
-                      <Badge
-                        variant={
-                          emp.status === "ACTIVE" ? "secondary" : "outline"
-                        }
-                      >
-                        {emp.status}
-                      </Badge>
+                      <StatusBadge status={emp.status} />
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
                       {formatIndianDate(emp.dateOfJoining)}

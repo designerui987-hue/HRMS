@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, CalendarPlus, Check, Plus, X } from "lucide-react";
 import { formatIndianDate } from "@/lib/format";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -453,13 +454,7 @@ export function LeaveClient({
                           {req.reason}
                         </TableCell>
                         <TableCell>
-                          <Badge
-                            variant={
-                              req.status === "APPROVED" ? "secondary" : "outline"
-                            }
-                          >
-                            {req.status}
-                          </Badge>
+                          <StatusBadge status={req.status} />
                         </TableCell>
                         <TableCell className="text-right">
                           {req.status === "PENDING" ? (

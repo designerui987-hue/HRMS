@@ -72,8 +72,24 @@ describe("Priority 4 — India-First Payroll", () => {
     const leBlr = await db.legalEntity.findUniqueOrThrow({
       where: { tenantId_code: { tenantId: payrollAdmin.tenantId, code: "MCS-BLR" } },
     });
-    const period = await db.payrollPeriod.findFirstOrThrow({
-      where: { tenantId: payrollAdmin.tenantId },
+    const period = await db.payrollPeriod.upsert({
+      where: {
+        tenantId_year_month: {
+          tenantId: payrollAdmin.tenantId,
+          year: 2027,
+          month: 1,
+        },
+      },
+      update: {},
+      create: {
+        tenantId: payrollAdmin.tenantId,
+        label: "Jan 2027 (Test)",
+        year: 2027,
+        month: 1,
+        startDate: new Date("2027-01-01T00:00:00.000Z"),
+        endDate: new Date("2027-01-31T00:00:00.000Z"),
+        status: "OPEN",
+      },
     });
     const structure = await db.salaryStructure.findFirstOrThrow({
       where: { tenantId: payrollAdmin.tenantId },

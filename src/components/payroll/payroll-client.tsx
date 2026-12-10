@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { formatIndianDate, formatInr } from "@/lib/format";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -492,9 +493,7 @@ export function PayrollClient({
                               {formatInr(run.totalNetInr)}
                             </TableCell>
                             <TableCell>
-                              <Badge variant="secondary">
-                                {run.status.replaceAll("_", " ")}
-                              </Badge>
+                              <StatusBadge status={run.status} />
                             </TableCell>
                             <TableCell className="text-right">
                               <div className="flex justify-end gap-1">

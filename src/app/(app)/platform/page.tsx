@@ -1,6 +1,8 @@
 import { db } from "@/lib/db";
 import { requirePermission } from "@/modules/rbac/guard";
 import { PERMISSIONS } from "@/modules/rbac/permissions";
+import { PageHeader } from "@/components/shared/page-header";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -36,17 +38,11 @@ export default async function PlatformConsolePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Platform Super Admin Console
-          </h1>
-          <Badge variant="secondary">Multi-Tenant Control Plane</Badge>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Manage provisioned customer tenants, plans, and isolation boundaries.
-        </p>
-      </div>
+      <PageHeader
+        title="Platform Super Admin Console"
+        badge="Multi-Tenant Control Plane"
+        description="Manage provisioned customer tenants, plans, and isolation boundaries."
+      />
 
       <Card>
         <CardHeader>
@@ -78,7 +74,7 @@ export default async function PlatformConsolePage() {
                     <Badge variant="outline">{t.plan}</Badge>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="secondary">{t.status}</Badge>
+                    <StatusBadge status={t.status} />
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
                     {t._count.legalEntities}
