@@ -10,17 +10,15 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = React.createContext<ThemeContextValue>({
-  theme: "light",
+  theme: "dark",
   toggleTheme: () => {},
 });
 
 function getInitialTheme(): Theme {
-  if (typeof window === "undefined") return "light";
-  const stored = window.localStorage.getItem("vetanos-theme") as Theme | null;
+  if (typeof window === "undefined") return "dark";
+  const stored = window.localStorage.getItem("vetanos-theme-sentinel") as Theme | null;
   if (stored === "light" || stored === "dark") return stored;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+  return "dark";
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
@@ -28,7 +26,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
-    window.localStorage.setItem("vetanos-theme", theme);
+    window.localStorage.setItem("vetanos-theme-sentinel", theme);
   }, [theme]);
 
   const toggleTheme = React.useCallback(() => {
