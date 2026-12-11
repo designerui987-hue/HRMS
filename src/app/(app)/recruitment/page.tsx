@@ -56,7 +56,7 @@ export default async function RecruitmentPage() {
       <PageHeader
         eyebrow="TALENT / ACQUISITION"
         title="Recruitment & ATS"
-        badge="Phase 4 · UI preview"
+        badge="Preview"
         description="A considered hiring workspace, from approved headcount to a confident first day."
       />
 
