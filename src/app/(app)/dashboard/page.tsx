@@ -16,7 +16,6 @@ import { requireSession } from "@/modules/rbac/guard";
 import { getDashboardSummary } from "@/modules/dashboard/service";
 import { PERMISSIONS } from "@/modules/rbac/permissions";
 import { formatIndianDate, formatIndianDateTime, formatInr } from "@/lib/format";
-import { PageHeader } from "@/components/shared/page-header";
 import { KpiCard } from "@/components/shared/kpi-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { DepartmentChart } from "@/components/shared/department-chart";
@@ -77,27 +76,52 @@ export default async function DashboardPage() {
   }>;
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title={`Good day, ${session.name.split(" ")[0]}`}
-        badge={summary.primaryRole.replaceAll("_", " ")}
-        description={`${session.tenantName} · ${formatIndianDate(new Date())} (IST)`}
-        actions={
-          <>
-            <Button variant="outline" size="sm" render={<Link href="/workspace" />}>
-              My Workspace
+    <div className="atlas-dashboard flex flex-col gap-6">
+      <section className="atlas-hero" aria-labelledby="dashboard-hero-title">
+        <div className="atlas-hero-copy">
+          <p className="atlas-hero-kicker">
+            <span>VETANOS ATLAS</span>
+            <span className="opacity-50">/</span>
+            <span>{formatIndianDate(new Date())} · IST</span>
+          </p>
+          <h1 id="dashboard-hero-title" className="atlas-hero-title">
+            People first.
+            <br />
+            <span>Work, in rhythm.</span>
+          </h1>
+          <p className="atlas-hero-description">
+            Good day, {session.name.split(" ")[0]}. Your {session.tenantName} workspace brings
+            people, time, leave and pay into one considered view.
+          </p>
+          <div className="atlas-hero-actions">
+            <Button className="atlas-hero-primary" size="lg" render={<Link href="/workspace" />}>
+              Open my workspace
+              <ArrowUpRight data-icon="inline-end" />
             </Button>
             {can(PERMISSIONS.EMPLOYEES_READ) && (
-              <Button size="sm" render={<Link href="/people" />}>
-                People Directory
-                <ArrowUpRight data-icon="inline-end" />
+              <Button className="atlas-hero-secondary" variant="outline" size="lg" render={<Link href="/people" />}>
+                Explore people
               </Button>
             )}
-          </>
-        }
-      />
+          </div>
+        </div>
 
-      <section aria-label="Key metrics" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="atlas-hero-art" aria-hidden="true">
+          <div className="atlas-orbit" />
+          <div className="atlas-orbit-inner" />
+          <div className="atlas-hero-core">
+            <strong>VO</strong>
+            <span>ATLAS</span>
+          </div>
+          <span className="atlas-orbit-node atlas-orbit-node--top">CORE HR</span>
+          <span className="atlas-orbit-node atlas-orbit-node--right">PAYROLL</span>
+          <span className="atlas-orbit-node atlas-orbit-node--bottom">WORKFORCE</span>
+          <span className="atlas-orbit-node atlas-orbit-node--left">TIME & LEAVE</span>
+          <span className="atlas-hero-caption">ONE CONNECTED WORKSPACE</span>
+        </div>
+      </section>
+
+      <section aria-label="Key metrics" className="atlas-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {summary.kpis.slice(0, 4).map((kpi) => (
           <KpiCard
             key={kpi.id}
@@ -109,9 +133,9 @@ export default async function DashboardPage() {
         ))}
       </section>
 
-      <section className="grid gap-6 lg:grid-cols-3">
+      <section className="grid gap-5 lg:grid-cols-3">
         {summary.departmentBreakdown.length > 0 && (
-          <Card className="lg:col-span-2">
+          <Card className="atlas-dashboard-card lg:col-span-2">
             <CardHeader className="pb-2">
               <CardTitle className="text-base">Department Distribution</CardTitle>
               <CardDescription>
@@ -124,7 +148,7 @@ export default async function DashboardPage() {
           </Card>
         )}
 
-        <Card className={summary.departmentBreakdown.length === 0 ? "lg:col-span-3" : ""}>
+        <Card className={`atlas-dashboard-card ${summary.departmentBreakdown.length === 0 ? "lg:col-span-3" : ""}`}>
           <CardHeader className="pb-3">
             <CardTitle className="text-base">Quick Actions</CardTitle>
             <CardDescription>
@@ -139,7 +163,7 @@ export default async function DashboardPage() {
                   key={act.href}
                   variant="outline"
                   size="sm"
-                  className="justify-between"
+                  className="atlas-action-link justify-between"
                   render={<Link href={act.href} />}
                 >
                   <span className="flex items-center gap-2">
@@ -154,9 +178,9 @@ export default async function DashboardPage() {
         </Card>
       </section>
 
-      <section className="grid gap-6 lg:grid-cols-2">
+      <section className="grid gap-5 lg:grid-cols-2">
         {summary.pendingLeaves.length > 0 && (
-          <Card>
+          <Card className="atlas-dashboard-card">
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <div>
@@ -260,7 +284,7 @@ export default async function DashboardPage() {
             summary.pendingLeaves.length === 0 && summary.payrollRuns.length === 0
               ? "lg:col-span-2"
               : ""
-          }
+          }`}
         >
           <CardHeader>
             <div className="flex items-center gap-2">
@@ -286,7 +310,7 @@ export default async function DashboardPage() {
                   <Link
                     key={n.id}
                     href={n.actionUrl ?? "/dashboard"}
-                    className="flex flex-col gap-1 rounded-md border p-3 transition-colors hover:bg-muted/40"
+                    className="atlas-action-link flex flex-col gap-1 rounded-xl border border-border/80 p-3 transition-colors hover:bg-muted/40"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-medium">{n.title}</span>
@@ -307,7 +331,7 @@ export default async function DashboardPage() {
         </Card>
 
         {summary.recentAudit.length > 0 && (
-          <Card className="lg:col-span-2">
+          <Card className="atlas-dashboard-card lg:col-span-2">
             <CardHeader>
               <div className="flex items-center gap-2">
                 <Shield className="size-4 text-muted-foreground" />
