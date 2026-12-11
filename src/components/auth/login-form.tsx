@@ -4,15 +4,12 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, KeyRound, Lock } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import {
   Field,
@@ -73,24 +70,16 @@ export function LoginForm() {
   }
 
   return (
-    <div className="sentinel-login-form flex flex-col gap-6 w-full max-w-md">
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground text-xs font-semibold">
-                VO
-              </div>
-              <CardTitle className="text-lg">VetanOS HRMS</CardTitle>
-            </div>
-            <Badge variant="outline">India-First</Badge>
+    <div className="login-form-shell flex w-full flex-col">
+      <Card className="login-form-card">
+        <CardHeader className="px-0 pt-0">
+          <div className="mb-5">
+            <h2 className="text-[21px] font-semibold tracking-tight">Welcome back</h2>
+            <p className="mt-1.5 text-xs leading-5 text-muted-foreground">Sign in with your organization account to continue.</p>
           </div>
-          <CardDescription>
-            Sign in to your organization workspace with role-based access control.
-          </CardDescription>
         </CardHeader>
 
-        <CardContent>
+        <CardContent className="px-0">
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             {error && (
               <Alert variant="destructive">
@@ -125,12 +114,12 @@ export function LoginForm() {
                   onChange={(e) => setPassword(e.target.value)}
                 />
                 <FieldDescription>
-                  Demo password for seeded accounts: <code>VetanOS@2026</code>
+                  Demo account password: <code>VetanOS@2026</code>
                 </FieldDescription>
               </Field>
             </FieldGroup>
 
-            <Button type="submit" disabled={isPending} className="sentinel-login-submit w-full">
+            <Button type="submit" disabled={isPending} className="h-10 w-full rounded-lg font-semibold">
               {isPending ? (
                 <Spinner data-icon="inline-start" />
               ) : (
@@ -143,30 +132,30 @@ export function LoginForm() {
 
         <Separator />
 
-        <CardFooter className="flex flex-col items-start gap-3 pt-4">
+        <CardFooter className="flex flex-col items-start gap-3 px-0 pb-0 pt-4">
           <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <KeyRound className="size-3.5" />
-            <span>Quick demo role sign-in</span>
+            <span>Demo access</span>
           </div>
-          <div className="flex flex-wrap gap-1.5">
-            {DEMO_ACCOUNTS.map((acc) => (
-              <Button
-                key={acc.email}
-                type="button"
-                variant="outline"
-                size="sm"
-                className="sentinel-demo-role"
-                disabled={isPending}
-                onClick={() => {
-                  setEmail(acc.email);
-                  setPassword("VetanOS@2026");
-                  void submitLogin(acc.email, "VetanOS@2026");
-                }}
-              >
+          <div className="grid grid-cols-2 gap-2">
+            {DEMO_ACCOUNTS.slice(0, 4).map((acc) => (
+              <Button key={acc.email} type="button" variant="outline" size="sm" disabled={isPending}
+                onClick={() => { setEmail(acc.email); setPassword("VetanOS@2026"); void submitLogin(acc.email, "VetanOS@2026"); }}>
                 {acc.label}
               </Button>
             ))}
           </div>
+          <details className="w-full border-t border-border pt-3">
+            <summary className="cursor-pointer text-[11px] font-semibold text-muted-foreground">More demo roles</summary>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              {DEMO_ACCOUNTS.slice(4).map((acc) => (
+                <Button key={acc.email} type="button" variant="outline" size="sm" disabled={isPending}
+                  onClick={() => { setEmail(acc.email); setPassword("VetanOS@2026"); void submitLogin(acc.email, "VetanOS@2026"); }}>
+                  {acc.label}
+                </Button>
+              ))}
+            </div>
+          </details>
         </CardFooter>
       </Card>
     </div>
