@@ -541,7 +541,7 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="atlas-content mx-auto w-full max-w-[1540px] flex-1 px-4 md:px-6">
+        <main className="atlas-content mx-auto w-full max-w-[1440px] flex-1 px-4 md:px-7 xl:px-8">
           {children}
         </main>
       </SidebarInset>
