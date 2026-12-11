@@ -284,10 +284,11 @@ export function PayrollClient({
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-4 border-b border-border/80 pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <div className="atlas-module-page flex flex-col gap-5">
+      <div className="atlas-module-header flex flex-col gap-4 border-b border-border/80 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
-          <h1 className="text-[1.65rem] font-semibold leading-tight tracking-[-0.035em] sm:text-[1.9rem]">
+          <p className="atlas-eyebrow">FINANCE & PAY / 04</p>
+          <h1 className="atlas-module-title text-[1.65rem] font-semibold leading-tight tracking-[-0.055em] sm:text-[2.1rem]">
             Payroll & Finance
           </h1>
           <p className="mt-1 max-w-2xl text-[13px] leading-5 text-muted-foreground sm:text-sm">
