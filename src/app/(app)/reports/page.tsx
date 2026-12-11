@@ -1,5 +1,4 @@
 import {
-  Activity,
   ArrowUpRight,
   BriefcaseBusiness,
   CalendarDays,
