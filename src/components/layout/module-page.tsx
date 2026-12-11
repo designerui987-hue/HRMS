@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CheckCircle2, CircleDashed, Layers3 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CircleDashed, Layers3 } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -55,7 +55,7 @@ export function ModulePlaceholder({
             <div className="grid gap-2 sm:grid-cols-2">
               {capabilities.map((capability) => (
                 <div key={capability} className="flex min-w-0 items-start gap-2.5 rounded-lg border border-border bg-muted/20 px-3 py-3">
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                  <CircleDashed className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                   <span className="text-sm leading-5">{capability}</span>
                 </div>
               ))}
