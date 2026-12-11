@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { Building2, LockKeyhole, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Building2, ShieldCheck, Users } from "lucide-react";
 import { getSession } from "@/modules/auth/session";
 import { LoginForm } from "@/components/auth/login-form";
 
@@ -10,60 +10,58 @@ export default async function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-background px-4 py-10">
-      <div className="mx-auto grid w-full max-w-5xl items-center gap-10 lg:grid-cols-2 lg:gap-14">
-        <div className="flex flex-col gap-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground text-xs font-semibold tracking-tight">
-              VO
-            </div>
-            <span className="text-sm font-semibold tracking-tight text-foreground">
-              VetanOS Atlas
-            </span>
-          </div>
-
-          <div className="flex flex-col gap-3">
-            <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              Human Intelligence.
-              <br />
-              Enterprise Precision.
-            </h1>
-            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-              An India-first, multi-tenant HRMS unifying Core HR, IST Time &
-              Attendance, Leave Governance, and Maker-Checker Payroll in one
-              auditable workspace.
-            </p>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-3 pt-2">
-            <div className="flex flex-col gap-1 rounded-xl border bg-card p-3.5">
-              <ShieldCheck className="size-4 text-primary" />
-              <span className="text-xs font-medium mt-1">Tenant Isolated</span>
-              <span className="text-[11px] text-muted-foreground">
-                Scoped sessions & PII masking
-              </span>
-            </div>
-            <div className="flex flex-col gap-1 rounded-xl border bg-card p-3.5">
-              <Building2 className="size-4 text-primary" />
-              <span className="text-xs font-medium mt-1">Multi-Entity</span>
-              <span className="text-[11px] text-muted-foreground">
-                State PT & INR localization
-              </span>
-            </div>
-            <div className="flex flex-col gap-1 rounded-xl border bg-card p-3.5">
-              <LockKeyhole className="size-4 text-primary" />
-              <span className="text-xs font-medium mt-1">Maker-Checker</span>
-              <span className="text-[11px] text-muted-foreground">
-                Audited payroll & approvals
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex justify-center lg:justify-end">
-          <LoginForm />
-        </div>
+    <main className="sentinel-login">
+      <div className="sentinel-scene" aria-hidden="true">
+        <div className="sentinel-orbit" />
+        <div className="sentinel-scene-glow" />
       </div>
-    </div>
+
+      <header className="sentinel-nav">
+        <a href="/login" className="sentinel-brand" aria-label="VetanOS Atlas home">
+          <span className="sentinel-brand-mark">VO</span>
+          <span>VETANOS <span className="text-primary">ATLAS</span></span>
+        </a>
+        <div className="sentinel-nav-meta">
+          <span className="sentinel-nav-dot" />
+          INDIA-FIRST PEOPLE OPERATIONS
+        </div>
+      </header>
+
+      <div className="sentinel-layout">
+        <section className="sentinel-copy" aria-labelledby="sentinel-title">
+          <p className="sentinel-eyebrow">
+            <span className="sentinel-status-dot" />
+            ONE WORKSPACE. EVERY PEOPLE MOMENT.
+          </p>
+          <h1 id="sentinel-title" className="sentinel-title">
+            People,
+            <br />
+            <span>in rhythm.</span>
+          </h1>
+          <p className="sentinel-subtitle">
+            The clarity to lead. The confidence to move.
+          </p>
+          <p className="sentinel-description">
+            Bring your people, workforce operations, leave and payroll into one
+            India-first workspace — built for precise decisions and smoother
+            everyday work.
+          </p>
+          <div className="sentinel-proof">
+            <span><ShieldCheck /> TENANT-AWARE ACCESS</span>
+            <span><Building2 /> MULTI-ENTITY READY</span>
+            <span><Users /> PEOPLE-CENTRIC</span>
+          </div>
+        </section>
+
+        <aside className="sentinel-login-panel" aria-label="Sign in to VetanOS">
+          <LoginForm />
+        </aside>
+      </div>
+
+      <footer className="sentinel-footer">
+        <span>VETANOS ATLAS · PEOPLE, TIME & PAY</span>
+        <span>SECURE WORKSPACE ACCESS <ArrowUpRight className="inline size-3" /></span>
+      </footer>
+    </main>
   );
 }
