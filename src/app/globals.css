@@ -684,3 +684,655 @@ a:hover .atlas-brand-mark::after {
   }
 }
 
+
+/* Atlas people profile — editorial identity and a calmer information grid */
+.atlas-profile-page {
+  min-width: 0;
+}
+.atlas-profile-header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(1.1rem, 2.7vw, 1.9rem);
+  border: 1px solid color-mix(in srgb, var(--primary) 12%, var(--border));
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 92% 0%, rgb(110 133 232 / 12%), transparent 38%),
+    linear-gradient(112deg, color-mix(in srgb, var(--card) 92%, var(--primary) 8%), var(--card) 70%);
+  box-shadow: 0 8px 28px rgb(17 27 43 / 4%);
+}
+.atlas-profile-header::after {
+  position: absolute;
+  z-index: -1;
+  top: -90px;
+  right: -80px;
+  width: 230px;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--primary) 14%, transparent);
+  border-radius: 50%;
+  content: "";
+  box-shadow: 0 0 0 28px color-mix(in srgb, var(--primary) 3%, transparent), 0 0 0 58px color-mix(in srgb, var(--primary) 2%, transparent);
+  pointer-events: none;
+}
+.atlas-profile-avatar {
+  background: linear-gradient(145deg, #e6eaff, #cdd7ff);
+}
+.atlas-profile-name {
+  letter-spacing: -0.06em;
+  text-wrap: balance;
+}
+.atlas-profile-subtitle {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.atlas-profile-status {
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.atlas-profile-facts {
+  margin-top: -7px;
+}
+.atlas-profile-fact {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 2px 8px rgb(17 27 43 / 2%);
+}
+.atlas-profile-fact span {
+  color: var(--muted-foreground);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.atlas-profile-fact strong {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.atlas-profile-tabs {
+  max-width: 100%;
+  border-bottom: 1px solid var(--border);
+}
+.atlas-profile-tabs [data-slot="tabs-trigger"] {
+  padding-inline: 13px;
+}
+.atlas-profile-content {
+  animation: atlas-rise-in 460ms var(--atlas-ease) both;
+}
+.atlas-timeline-item {
+  position: relative;
+  transition: border-color 260ms ease, box-shadow 320ms var(--atlas-ease), transform 320ms var(--atlas-ease);
+}
+.atlas-timeline-item:hover {
+  border-color: color-mix(in srgb, var(--primary) 22%, var(--border));
+  box-shadow: 0 8px 24px rgb(17 27 43 / 5%);
+  transform: translateY(-2px);
+}
+.atlas-reporting-link {
+  transition: border-color 260ms ease, background-color 260ms ease, transform 320ms var(--atlas-ease), box-shadow 320ms var(--atlas-ease);
+}
+.atlas-reporting-link:hover {
+  border-color: color-mix(in srgb, var(--primary) 25%, var(--border));
+  box-shadow: 0 8px 20px rgb(17 27 43 / 5%);
+  transform: translateY(-2px);
+}
+
+/* Recruitment workspace preview — visual workflow, honest data state */
+.atlas-recruitment-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: 270px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(220px, 0.8fr);
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 83% 40%, rgb(102 131 218 / 30%), transparent 38%),
+    linear-gradient(120deg, #101a2a 0%, #17263b 56%, #243c5b 100%);
+  color: #fff;
+  box-shadow: 0 22px 56px rgb(17 27 43 / 12%);
+}
+.atlas-recruitment-hero::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background-image: linear-gradient(rgb(255 255 255 / 4%) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 4%) 1px, transparent 1px);
+  background-size: 34px 34px;
+  opacity: 0.4;
+  mask-image: linear-gradient(90deg, #000, transparent 92%);
+}
+.atlas-recruitment-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(1.5rem, 3.4vw, 2.7rem);
+}
+.atlas-recruitment-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgb(218 228 255 / 72%);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+.atlas-recruitment-copy h2 {
+  max-width: 650px;
+  margin-top: 16px;
+  font-size: clamp(2.3rem, 4.6vw, 3.7rem);
+  font-weight: 560;
+  letter-spacing: -0.067em;
+  line-height: 0.99;
+  text-wrap: balance;
+}
+.atlas-recruitment-copy h2 span {
+  color: #a9baff;
+}
+.atlas-recruitment-copy p {
+  max-width: 520px;
+  margin-top: 16px;
+  color: rgb(230 237 250 / 72%);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.atlas-recruitment-badge {
+  border-color: rgb(255 255 255 / 26%);
+  color: #fff;
+}
+.atlas-recruitment-orbit {
+  position: relative;
+  min-height: 270px;
+  overflow: hidden;
+}
+.atlas-recruitment-ring {
+  position: absolute;
+  top: 50%;
+  left: 52%;
+  aspect-ratio: 1;
+  border: 1px solid rgb(215 226 255 / 16%);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.atlas-recruitment-ring--one {
+  width: 226px;
+  animation: atlas-orbit 34s linear infinite;
+}
+.atlas-recruitment-ring--two {
+  width: 158px;
+  border-style: dashed;
+  border-color: rgb(169 186 255 / 36%);
+  animation: atlas-orbit-reverse 26s linear infinite;
+}
+.atlas-recruitment-orbit-core {
+  position: absolute;
+  top: 50%;
+  left: 52%;
+  display: flex;
+  width: 78px;
+  aspect-ratio: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid rgb(255 255 255 / 26%);
+  border-radius: 50%;
+  background: linear-gradient(145deg, rgb(255 255 255 / 20%), rgb(255 255 255 / 4%));
+  box-shadow: 0 12px 38px rgb(78 111 220 / 28%);
+  backdrop-filter: blur(12px);
+  transform: translate(-50%, -50%);
+}
+.atlas-recruitment-orbit-core span {
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+.atlas-recruitment-node {
+  position: absolute;
+  padding: 6px 9px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 7px;
+  background: rgb(15 25 42 / 78%);
+  color: rgb(235 241 255 / 86%);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  backdrop-filter: blur(10px);
+}
+.atlas-recruitment-node--top { top: 13%; left: 44%; }
+.atlas-recruitment-node--right { top: 53%; right: 2%; }
+.atlas-recruitment-node--bottom { bottom: 11%; left: 44%; }
+.atlas-hiring-stages {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.atlas-hiring-stage {
+  position: relative;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 2px 8px rgb(17 27 43 / 2%);
+  transition: transform 360ms var(--atlas-ease), border-color 260ms ease, box-shadow 360ms var(--atlas-ease);
+}
+.atlas-hiring-stage:hover {
+  border-color: color-mix(in srgb, var(--primary) 28%, var(--border));
+  box-shadow: 0 12px 26px rgb(17 27 43 / 6%);
+  transform: translateY(-4px);
+}
+.atlas-stage-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--primary);
+}
+.atlas-stage-topline span {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+}
+.atlas-hiring-stage h3 {
+  margin-top: 21px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.atlas-hiring-stage p {
+  min-height: 56px;
+  margin-top: 7px;
+  color: var(--muted-foreground);
+  font-size: 10px;
+  line-height: 1.6;
+}
+.atlas-stage-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+.atlas-stage-footer svg {
+  color: var(--primary);
+}
+.atlas-recruitment-empty {
+  display: flex;
+  min-height: 240px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+  border: 1px dashed color-mix(in srgb, var(--border) 80%, var(--primary) 20%);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at top, color-mix(in srgb, var(--primary) 5%, transparent), transparent 65%);
+  text-align: center;
+}
+.atlas-recruitment-empty-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--primary) 18%, var(--border));
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--primary) 7%, var(--card));
+  color: var(--primary);
+}
+.atlas-recruitment-empty h3 {
+  margin-top: 15px;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+}
+.atlas-recruitment-empty p {
+  max-width: 430px;
+  margin-top: 7px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  line-height: 1.7;
+}
+.atlas-recruitment-empty-steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 17px;
+}
+.atlas-recruitment-empty-steps span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  font-size: 9px;
+}
+.atlas-recruitment-empty-steps i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+.atlas-recruitment-principle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.atlas-recruitment-principle-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--primary) 8%, var(--card));
+  color: var(--primary);
+}
+.atlas-recruitment-principle strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+.atlas-recruitment-principle p {
+  margin-top: 3px;
+  color: var(--muted-foreground);
+  font-size: 10px;
+  line-height: 1.6;
+}
+.atlas-recruitment-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 4px;
+  padding: 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--muted) 55%, var(--card));
+  color: var(--muted-foreground);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+/* Analytics workspace — data-led visual hierarchy */
+.atlas-analytics-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(1.35rem, 2.6vw, 2rem);
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 80% 18%, rgb(95 121 218 / 28%), transparent 35%),
+    linear-gradient(120deg, #111b2c 0%, #192a42 100%);
+  color: #fff;
+  box-shadow: 0 18px 48px rgb(17 27 43 / 10%);
+}
+.atlas-analytics-hero-copy {
+  max-width: 700px;
+}
+.atlas-analytics-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgb(220 230 255 / 66%);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+.atlas-analytics-hero-copy h2 {
+  margin-top: 15px;
+  font-size: clamp(2.1rem, 4vw, 3.25rem);
+  font-weight: 570;
+  letter-spacing: -0.067em;
+  line-height: 1;
+  text-wrap: balance;
+}
+.atlas-analytics-hero-copy h2 span {
+  color: #a9baff;
+}
+.atlas-analytics-hero-copy p {
+  max-width: 550px;
+  margin-top: 13px;
+  color: rgb(230 237 250 / 70%);
+  font-size: 11px;
+  line-height: 1.75;
+}
+.atlas-analytics-period {
+  display: flex;
+  min-width: 190px;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px 15px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 6%);
+  backdrop-filter: blur(12px);
+}
+.atlas-analytics-period span {
+  color: rgb(220 230 255 / 60%);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+}
+.atlas-analytics-period strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+.atlas-analytics-period small {
+  color: rgb(230 237 250 / 65%);
+  font-size: 9px;
+}
+.atlas-signal-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.atlas-signal-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--muted);
+}
+.atlas-signal-fill {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  transform-origin: left;
+  animation: atlas-signal-grow 760ms var(--atlas-ease) both;
+}
+.atlas-signal-fill--primary { background: var(--primary); }
+.atlas-signal-fill--teal { background: #159b82; }
+.atlas-signal-fill--amber { background: #d69a35; }
+@keyframes atlas-signal-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.atlas-attendance-signal {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--muted) 42%, var(--card));
+}
+.atlas-attendance-signal div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.atlas-attendance-signal span {
+  color: var(--muted-foreground);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.atlas-attendance-signal strong {
+  font-size: 28px;
+  font-weight: 680;
+  letter-spacing: -0.06em;
+}
+.atlas-attendance-signal p {
+  max-width: 170px;
+  color: var(--muted-foreground);
+  font-size: 9px;
+  line-height: 1.5;
+  text-align: right;
+}
+.atlas-analytics-mini-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 13px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--background);
+}
+.atlas-analytics-mini-stat span {
+  color: var(--muted-foreground);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.atlas-analytics-mini-stat strong {
+  font-size: 22px;
+  font-weight: 680;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.atlas-analytics-restricted {
+  display: flex;
+  min-height: 150px;
+  align-items: center;
+  gap: 13px;
+  padding: 18px;
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  color: var(--muted-foreground);
+}
+.atlas-analytics-restricted svg {
+  flex: 0 0 auto;
+  color: var(--primary);
+}
+.atlas-analytics-restricted strong {
+  color: var(--foreground);
+  font-size: 12px;
+}
+.atlas-analytics-restricted p {
+  margin-top: 4px;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.atlas-payroll-snapshot {
+  display: flex;
+  min-height: 170px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 9px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--primary) 18%, var(--border));
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 95% 0%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 50%), var(--background);
+}
+.atlas-payroll-snapshot > strong {
+  font-size: clamp(2rem, 4vw, 2.65rem);
+  font-weight: 690;
+  letter-spacing: -0.065em;
+  font-variant-numeric: tabular-nums;
+}
+.atlas-payroll-snapshot > p {
+  color: var(--muted-foreground);
+  font-size: 10px;
+}
+.atlas-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 750;
+}
+.atlas-inline-link svg {
+  transition: transform 260ms var(--atlas-ease);
+}
+.atlas-inline-link:hover svg {
+  transform: translate(2px, -2px);
+}
+
+@media (max-width: 960px) {
+  .atlas-hiring-stages {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .atlas-recruitment-hero {
+    min-height: unset;
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 20px;
+  }
+  .atlas-recruitment-copy {
+    padding: 25px 22px 20px;
+  }
+  .atlas-recruitment-orbit {
+    display: none;
+  }
+  .atlas-hiring-stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .atlas-hiring-stage p {
+    min-height: unset;
+  }
+  .atlas-analytics-hero {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 18px;
+    border-radius: 19px;
+  }
+  .atlas-analytics-period {
+    min-width: unset;
+  }
+}
+@media (max-width: 420px) {
+  .atlas-hiring-stages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-hiring-stage,
+  .atlas-reporting-link,
+  .atlas-timeline-item,
+  .atlas-inline-link svg {
+    transition: none !important;
+  }
+  .atlas-recruitment-ring,
+  .atlas-signal-fill {
+    animation: none !important;
+  }
+}
+
