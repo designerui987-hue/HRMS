@@ -655,3 +655,32 @@ a:hover .atlas-brand-mark::after {
   }
 }
 
+
+.atlas-module-page {
+  min-width: 0;
+}
+.atlas-module-header {
+  align-items: flex-end;
+}
+.atlas-module-title {
+  color: var(--foreground);
+  font-size: clamp(1.85rem, 3.1vw, 2.35rem);
+  letter-spacing: -0.058em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.atlas-card-surface {
+  border-color: color-mix(in srgb, var(--border) 88%, var(--foreground) 3%);
+  box-shadow: 0 2px 8px rgb(16 24 40 / 2%), 0 1px 2px rgb(16 24 40 / 2%);
+}
+.atlas-card-surface:focus-within {
+  border-color: color-mix(in srgb, var(--primary) 28%, var(--border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 8%, transparent), 0 10px 26px rgb(16 24 40 / 5%);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .atlas-card-surface:has(a:hover, button:hover) {
+    border-color: color-mix(in srgb, var(--primary) 18%, var(--border));
+    box-shadow: 0 12px 28px rgb(16 24 40 / 5%);
+  }
+}
+
