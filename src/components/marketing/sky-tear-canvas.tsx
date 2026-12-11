@@ -221,11 +221,12 @@ export function SkyTearCanvas({ variant, className = "" }: SkyTearCanvasProps) {
     const canvasRefValue = canvasRef.current;
     if (!canvasRefValue) return;
     const canvas = canvasRefValue;
-    const gl = canvas.getContext("webgl", {
+    const glCandidate = canvas.getContext("webgl", {
       alpha: false, antialias: false, depth: false, stencil: false,
       premultipliedAlpha: false, preserveDrawingBuffer: false,
     });
-    if (!gl) return;
+    if (!glCandidate) return;
+    const context: WebGLRenderingContext = glCandidate;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let program: WebGLProgram | null = null;
@@ -295,7 +296,7 @@ export function SkyTearCanvas({ variant, className = "" }: SkyTearCanvasProps) {
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width;
         canvas.height = height;
-        gl.viewport(0, 0, width, height);
+        context.viewport(0, 0, width, height);
       }
     }
 
@@ -311,14 +312,14 @@ export function SkyTearCanvas({ variant, className = "" }: SkyTearCanvasProps) {
         if (elapsed - tears[i].createdAt > tears[i].life) tears.splice(i, 1);
       }
 
-      gl.useProgram(program);
-      gl.uniform2f(uniformLocations.uResolution, canvas.width, canvas.height);
-      gl.uniform1f(uniformLocations.uAspect, canvas.width / Math.max(canvas.height, 1));
-      gl.uniform1f(uniformLocations.uTime, elapsed);
-      gl.uniform1f(uniformLocations.uOpen, opening);
-      gl.uniform1f(uniformLocations.uMode, mode);
-      gl.uniform1f(uniformLocations.uPointerActive, pointerActive && !reducedMotion ? 1 : 0);
-      gl.uniform2f(uniformLocations.uPointer, pointer.x, pointer.y);
+      context.useProgram(program);
+      context.uniform2f(uniformLocations.uResolution, canvas.width, canvas.height);
+      context.uniform1f(uniformLocations.uAspect, canvas.width / Math.max(canvas.height, 1));
+      context.uniform1f(uniformLocations.uTime, elapsed);
+      context.uniform1f(uniformLocations.uOpen, opening);
+      context.uniform1f(uniformLocations.uMode, mode);
+      context.uniform1f(uniformLocations.uPointerActive, pointerActive && !reducedMotion ? 1 : 0);
+      context.uniform2f(uniformLocations.uPointer, pointer.x, pointer.y);
 
       const tearData = new Float32Array(18 * 4);
       const lifeData = new Float32Array(18);
@@ -330,10 +331,10 @@ export function SkyTearCanvas({ variant, className = "" }: SkyTearCanvasProps) {
         tearData[offset + 3] = tear.radius;
         lifeData[index] = tear.life || duration;
       });
-      gl.uniform4fv(uniformLocations["uTears[0]"], tearData);
-      gl.uniform1fv(uniformLocations["uTearLife[0]"], lifeData);
+      context.uniform4fv(uniformLocations["uTears[0]"], tearData);
+      context.uniform1fv(uniformLocations["uTearLife[0]"], lifeData);
 
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      context.drawArrays(context.TRIANGLE_STRIP, 0, 4);
 
       if (!reducedMotion || pointerActive || tears.length > 0 || opening < 1) {
         frame = window.requestAnimationFrame(draw);
@@ -347,33 +348,33 @@ export function SkyTearCanvas({ variant, className = "" }: SkyTearCanvasProps) {
     }
 
     try {
-      const vertex = compileShader(gl, gl.VERTEX_SHADER, vertexSource);
-      const fragment = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
-      program = gl.createProgram();
+      const vertex = compileShader(context, context.VERTEX_SHADER, vertexSource);
+      const fragment = compileShader(context, context.FRAGMENT_SHADER, FRAGMENT_SHADER);
+      program = context.createProgram();
       if (!program) throw new Error("Unable to create shader program");
-      gl.attachShader(program, vertex);
-      gl.attachShader(program, fragment);
-      gl.linkProgram(program);
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-        throw new Error(gl.getProgramInfoLog(program) ?? "Unable to link shader");
+      context.attachShader(program, vertex);
+      context.attachShader(program, fragment);
+      context.linkProgram(program);
+      if (!context.getProgramParameter(program, context.LINK_STATUS)) {
+        throw new Error(context.getProgramInfoLog(program) ?? "Unable to link shader");
       }
 
-      const buffer = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-      const position = gl.getAttribLocation(program, "aPosition");
-      gl.enableVertexAttribArray(position);
-      gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+      const buffer = context.createBuffer();
+      context.bindBuffer(context.ARRAY_BUFFER, buffer);
+      context.bufferData(context.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), context.STATIC_DRAW);
+      const position = context.getAttribLocation(program, "aPosition");
+      context.enableVertexAttribArray(position);
+      context.vertexAttribPointer(position, 2, context.FLOAT, false, 0, 0);
       uniformLocations = {
-        uResolution: gl.getUniformLocation(program, "uResolution"),
-        uAspect: gl.getUniformLocation(program, "uAspect"),
-        uTime: gl.getUniformLocation(program, "uTime"),
-        uOpen: gl.getUniformLocation(program, "uOpen"),
-        uMode: gl.getUniformLocation(program, "uMode"),
-        uPointerActive: gl.getUniformLocation(program, "uPointerActive"),
-        uPointer: gl.getUniformLocation(program, "uPointer"),
-        uTears: gl.getUniformLocation(program, "uTears[0]"),
-        uTearLife: gl.getUniformLocation(program, "uTearLife[0]"),
+        uResolution: context.getUniformLocation(program, "uResolution"),
+        uAspect: context.getUniformLocation(program, "uAspect"),
+        uTime: context.getUniformLocation(program, "uTime"),
+        uOpen: context.getUniformLocation(program, "uOpen"),
+        uMode: context.getUniformLocation(program, "uMode"),
+        uPointerActive: context.getUniformLocation(program, "uPointerActive"),
+        uPointer: context.getUniformLocation(program, "uPointer"),
+        uTears: context.getUniformLocation(program, "uTears[0]"),
+        uTearLife: context.getUniformLocation(program, "uTearLife[0]"),
       };
 
       canvas.addEventListener("pointermove", onPointerMove);
@@ -381,20 +382,20 @@ export function SkyTearCanvas({ variant, className = "" }: SkyTearCanvasProps) {
       canvas.addEventListener("pointerleave", onPointerLeave);
 
       const urls = [SKY_TEXTURE, variant === "hero" ? PAINTING_TEXTURE : NIGHT_TEXTURE, variant === "hero" ? HAND_TEXTURE : SKY_FALLBACK];
-      Promise.all(urls.map((url) => loadTexture(gl, url)))
+      Promise.all(urls.map((url) => loadTexture(context, url)))
         .then((loaded) => {
           if (!program) return;
           loaded.forEach((item) => textureHandles.push(item.texture));
-          gl.useProgram(program);
+          context.useProgram(program);
           loaded.forEach((item, index) => {
-            gl.activeTexture(gl.TEXTURE0 + index);
-            gl.bindTexture(gl.TEXTURE_2D, item.texture);
+            context.activeTexture(context.TEXTURE0 + index);
+            context.bindTexture(context.TEXTURE_2D, item.texture);
           });
-          gl.uniform1i(gl.getUniformLocation(program, "uSky"), 0);
-          gl.uniform1i(gl.getUniformLocation(program, "uUnder"), 1);
-          gl.uniform1i(gl.getUniformLocation(program, "uHand"), 2);
-          gl.uniform1f(gl.getUniformLocation(program, "uSkyAspect"), loaded[0].aspect);
-          gl.uniform1f(gl.getUniformLocation(program, "uUnderAspect"), loaded[1].aspect);
+          context.uniform1i(context.getUniformLocation(program, "uSky"), 0);
+          context.uniform1i(context.getUniformLocation(program, "uUnder"), 1);
+          context.uniform1i(context.getUniformLocation(program, "uHand"), 2);
+          context.uniform1f(context.getUniformLocation(program, "uSkyAspect"), loaded[0].aspect);
+          context.uniform1f(context.getUniformLocation(program, "uUnderAspect"), loaded[1].aspect);
           openedAt = performance.now();
           ready = true;
           resize();
@@ -428,9 +429,9 @@ export function SkyTearCanvas({ variant, className = "" }: SkyTearCanvasProps) {
         canvas.removeEventListener("pointerdown", onPointerDown);
         canvas.removeEventListener("pointerleave", onPointerLeave);
         if (frame) window.cancelAnimationFrame(frame);
-        textureHandles.forEach((texture) => gl.deleteTexture(texture));
-        if (program) gl.deleteProgram(program);
-        gl.getExtension("WEBGL_lose_context")?.loseContext();
+        textureHandles.forEach((texture) => context.deleteTexture(texture));
+        if (program) context.deleteProgram(program);
+        context.getExtension("WEBGL_lose_context")?.loseContext();
       };
     } catch {
       // WebGL is progressive enhancement; the CSS background remains visible.
