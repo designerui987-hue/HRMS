@@ -219,8 +219,12 @@ export function AppShell({
             href="/dashboard"
             className="flex items-center gap-2.5 text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
           >
-            <div className="atlas-brand-mark flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground text-[11px] font-bold tracking-tight shadow-sm shadow-primary/20">
-              VO
+            <div className="atlas-brand-mark flex size-8 shrink-0 items-center justify-center" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" className="size-6">
+                <path d="M6 25.5V6.5h19" stroke="currentColor" strokeWidth="1.8" />
+                <path d="M6 25.5A19 19 0 0 0 25 6.5" stroke="currentColor" strokeWidth="1.8" />
+                <path d="M11 25.5A14 14 0 0 0 25 11.5" stroke="currentColor" strokeWidth="1.8" />
+              </svg>
             </div>
             <div className="flex flex-col overflow-hidden group-data-[collapsible=icon]:hidden">
               <div className="flex items-center gap-1.5">
