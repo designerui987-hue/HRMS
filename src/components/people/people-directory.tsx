@@ -161,18 +161,19 @@ export function PeopleDirectory({
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div className="atlas-module-page flex flex-col gap-5">
+      <div className="atlas-module-header flex flex-col gap-4 border-b border-border/80 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <p className="atlas-eyebrow">PEOPLE / 01</p>
+          <h1 className="atlas-module-title text-[1.65rem] font-semibold leading-tight tracking-[-0.055em] sm:text-[2.1rem]">
             People Directory
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="mt-1 max-w-2xl text-[13px] leading-5 text-muted-foreground sm:text-sm">
             {initialEmployees.length} active records · Tenant-isolated core HR
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" render={<Link href="/people/org-chart" />}>
             <GitBranch data-icon="inline-start" />
             Org Chart

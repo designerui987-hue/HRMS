@@ -284,13 +284,14 @@ export function PayrollClient({
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div className="atlas-module-page flex flex-col gap-5">
+      <div className="atlas-module-header flex flex-col gap-4 border-b border-border/80 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <p className="atlas-eyebrow">FINANCE & PAY / 04</p>
+          <h1 className="atlas-module-title text-[1.65rem] font-semibold leading-tight tracking-[-0.055em] sm:text-[2.1rem]">
             Payroll & Finance
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="mt-1 max-w-2xl text-[13px] leading-5 text-muted-foreground sm:text-sm">
             India-first configurable payroll runs, maker-checker controls, and
             payslips
           </p>
@@ -476,7 +477,26 @@ export function PayrollClient({
                     </EmptyHeader>
                   </Empty>
                 ) : (
-                  <Table>
+                  <>
+                  <div className="grid gap-2.5 md:hidden">
+{runs.map((run) => { const isCreator = run.createdById === currentUserId; return (
+<div key={run.id} className="rounded-xl border border-border/80 bg-background p-3.5">
+<div className="flex items-start justify-between gap-2"><div><p className="text-sm font-semibold">{run.period.label}</p><p className="mt-0.5 text-xs text-muted-foreground">{run.legalEntity.name} · {run.legalEntity.code}</p></div><StatusBadge status={run.status} /></div>
+<div className="mt-3 grid grid-cols-3 gap-2 border-y border-border/70 py-3">
+<div><p className="text-[10px] text-muted-foreground">Employees</p><p className="mt-0.5 text-sm font-semibold tabular-nums">{run.employeeCount}</p></div>
+<div><p className="text-[10px] text-muted-foreground">Gross</p><p className="mt-0.5 text-xs font-medium tabular-nums">{formatInr(run.totalGrossInr)}</p></div>
+<div><p className="text-[10px] text-muted-foreground">Net pay</p><p className="mt-0.5 text-xs font-semibold tabular-nums">{formatInr(run.totalNetInr)}</p></div>
+</div>
+<div className="mt-3 flex flex-wrap items-center gap-2">
+<Button size="sm" variant="outline" onClick={() => openRunDetail(run.id, `${run.period.label} · ${run.legalEntity.code}`)}><Eye data-icon="inline-start" /> Payslips</Button>
+{canApprove && run.status === "PENDING_APPROVAL" && !isCreator && <><Button size="sm" variant="outline" onClick={() => handleApprove(run.id, "APPROVED")}><Check data-icon="inline-start" /> Approve</Button><Button size="sm" variant="ghost" onClick={() => handleApprove(run.id, "REJECTED")}><X data-icon="inline-start" /> Reject</Button></>}
+{canApprove && run.status === "APPROVED" && <Button size="sm" variant="outline" onClick={() => handleTransition(run.id, "LOCK")}><Lock data-icon="inline-start" /> Lock</Button>}
+{canDisburse && run.status === "LOCKED" && <Button size="sm" onClick={() => handleTransition(run.id, "DISBURSE")}><Send data-icon="inline-start" /> Disburse</Button>}
+{canDisburse && (run.status === "LOCKED" || run.status === "PAID") && <Button size="sm" variant="outline" render={<a href={`/api/v1/payroll/runs/${run.id}/export`} />}><Download data-icon="inline-start" /> Bank export</Button>}
+</div></div>); })}
+</div>
+<div className="hidden md:block">
+<Table>
                     <TableHeader>
                       <TableRow>
                         <TableHead>Period</TableHead>
@@ -605,6 +625,8 @@ export function PayrollClient({
                       })}
                     </TableBody>
                   </Table>
+                  </div>
+                  </>
                 )}
               </CardContent>
             </Card>
@@ -632,7 +654,19 @@ export function PayrollClient({
                   </EmptyHeader>
                 </Empty>
               ) : (
-                <Table>
+                <>
+                <div className="grid gap-2.5 md:hidden">
+{myPayslips.map((p) => (<div key={p.id} className="rounded-xl border border-border/80 bg-background p-3.5">
+<div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold">{p.periodLabel}</p><Badge variant="outline">{p.isDemoCalc ? "Demo Calc" : "Verified"}</Badge></div>
+<div className="mt-3 grid grid-cols-2 gap-3">
+<div><p className="text-[11px] text-muted-foreground">Gross earnings</p><p className="mt-0.5 text-sm font-medium tabular-nums">{formatInr(p.grossInr)}</p></div>
+<div><p className="text-[11px] text-muted-foreground">Net pay</p><p className="mt-0.5 text-sm font-semibold tabular-nums">{formatInr(p.netPayInr)}</p></div>
+<div><p className="text-[11px] text-muted-foreground">Basic + HRA</p><p className="mt-0.5 text-xs tabular-nums">{formatInr(p.basicInr + p.hraInr)}</p></div>
+<div><p className="text-[11px] text-muted-foreground">PF / PT / TDS</p><p className="mt-0.5 text-xs tabular-nums">{formatInr(p.pfEmployee + p.ptInr + p.tdsInr)}</p></div>
+</div></div>))}
+</div>
+<div className="hidden md:block">
+<Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Period</TableHead>
@@ -673,7 +707,9 @@ export function PayrollClient({
                       </TableRow>
                     ))}
                   </TableBody>
-                </Table>
+                  </Table>
+                  </div>
+                </>
               )}
             </CardContent>
           </Card>

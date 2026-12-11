@@ -278,8 +278,8 @@ export function EmployeeProfileClient({
   const fullName = `${employee.firstName} ${employee.lastName}`;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="atlas-profile-page flex flex-col gap-6">
+      <div className="atlas-profile-header flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <Button
             variant="outline"
@@ -289,21 +289,21 @@ export function EmployeeProfileClient({
           >
             <ArrowLeft />
           </Button>
-          <Avatar className="size-12">
+          <Avatar className="atlas-profile-avatar size-16 ring-4 ring-background/80 shadow-lg shadow-slate-900/10">
             <AvatarFallback className="text-sm font-semibold">
               {getInitials(fullName)}
             </AvatarFallback>
           </Avatar>
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+              <h1 className="atlas-profile-name text-xl font-semibold tracking-tight sm:text-3xl">
                 {fullName}
               </h1>
-              <Badge variant={employee.status === "ACTIVE" ? "secondary" : "outline"}>
+              <Badge className="atlas-profile-status" variant={employee.status === "ACTIVE" ? "secondary" : "outline"}>
                 {employee.status}
               </Badge>
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p className="atlas-profile-subtitle text-sm text-muted-foreground">
               {employee.designation} · {employee.employeeCode}
               {employee.grade ? ` · Grade ${employee.grade}` : ""}
             </p>
@@ -630,6 +630,21 @@ export function EmployeeProfileClient({
         </div>
       </div>
 
+            <section className="atlas-profile-facts grid gap-3 sm:grid-cols-3" aria-label="Employment snapshot">
+        <div className="atlas-profile-fact">
+          <span>Employment type</span>
+          <strong>{employee.employmentType.replaceAll("_", " ")}</strong>
+        </div>
+        <div className="atlas-profile-fact">
+          <span>Business unit</span>
+          <strong>{employee.businessUnit?.name ?? "Not assigned"}</strong>
+        </div>
+        <div className="atlas-profile-fact">
+          <span>Grade / level</span>
+          <strong>{employee.grade ? `Grade ${employee.grade}` : "Not assigned"}</strong>
+        </div>
+      </section>
+
       {employee.isSensitiveMasked && (
         <Alert>
           <ShieldAlert className="size-4" />
@@ -641,7 +656,7 @@ export function EmployeeProfileClient({
       )}
 
       <Tabs defaultValue="overview" className="flex flex-col gap-4">
-        <TabsList>
+        <TabsList variant="line" className="atlas-profile-tabs w-full justify-start overflow-x-auto">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="statutory">Statutory & Banking</TabsTrigger>
           <TabsTrigger value="lifecycle">
@@ -652,8 +667,8 @@ export function EmployeeProfileClient({
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="overview" className="grid gap-6 lg:grid-cols-2">
-          <Card>
+        <TabsContent value="overview" className="atlas-profile-content grid gap-5 lg:grid-cols-2">
+          <Card className="atlas-card-surface rounded-2xl">
             <CardHeader>
               <CardTitle className="text-base">Employment Information</CardTitle>
               <CardDescription>
@@ -698,7 +713,7 @@ export function EmployeeProfileClient({
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="atlas-card-surface rounded-2xl">
             <CardHeader>
               <CardTitle className="text-base">Contact & Reporting</CardTitle>
               <CardDescription>Work and personal contact channels</CardDescription>
@@ -746,7 +761,7 @@ export function EmployeeProfileClient({
         </TabsContent>
 
         <TabsContent value="statutory">
-          <Card>
+          <Card className="atlas-card-surface rounded-2xl">
             <CardHeader>
               <CardTitle className="text-base">
                 India-First Statutory & Compensation
@@ -791,7 +806,7 @@ export function EmployeeProfileClient({
         </TabsContent>
 
         <TabsContent value="lifecycle">
-          <Card>
+          <Card className="atlas-card-surface rounded-2xl">
             <CardHeader>
               <CardTitle className="text-base">Employment Lifecycle Timeline</CardTitle>
               <CardDescription>
@@ -815,7 +830,7 @@ export function EmployeeProfileClient({
                   {employee.records.map((rec) => (
                     <div
                       key={rec.id}
-                      className="flex flex-col gap-1 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between"
+                      className="atlas-timeline-item flex flex-col gap-2 rounded-2xl border border-border/80 bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="flex flex-col gap-1">
                         <div className="flex items-center gap-2">
@@ -852,7 +867,7 @@ export function EmployeeProfileClient({
         </TabsContent>
 
         <TabsContent value="reporting">
-          <Card>
+          <Card className="atlas-card-surface rounded-2xl">
             <CardHeader>
               <CardTitle className="text-base">Direct Reports</CardTitle>
               <CardDescription>
@@ -875,7 +890,7 @@ export function EmployeeProfileClient({
                     <Link
                       key={rep.id}
                       href={`/people/${rep.id}`}
-                      className="flex items-center justify-between rounded-lg border p-3 hover:bg-muted/50 transition-colors"
+                      className="atlas-reporting-link flex items-center justify-between rounded-2xl border border-border/80 bg-background p-3.5 hover:bg-muted/50"
                     >
                       <div className="flex items-center gap-2.5">
                         <Avatar className="size-8">

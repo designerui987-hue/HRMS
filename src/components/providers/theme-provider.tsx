@@ -16,11 +16,9 @@ const ThemeContext = React.createContext<ThemeContextValue>({
 
 function getInitialTheme(): Theme {
   if (typeof window === "undefined") return "light";
-  const stored = window.localStorage.getItem("vetanos-theme") as Theme | null;
+  const stored = window.localStorage.getItem("vetanos-theme-professional") as Theme | null;
   if (stored === "light" || stored === "dark") return stored;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+  return "light";
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
@@ -28,7 +26,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
-    window.localStorage.setItem("vetanos-theme", theme);
+    window.localStorage.setItem("vetanos-theme-professional", theme);
   }, [theme]);
 
   const toggleTheme = React.useCallback(() => {

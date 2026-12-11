@@ -237,13 +237,14 @@ export function LeaveClient({
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div className="atlas-module-page flex flex-col gap-5">
+      <div className="atlas-module-header flex flex-col gap-4 border-b border-border/80 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <p className="atlas-eyebrow">PEOPLE OPERATIONS / 03</p>
+          <h1 className="atlas-module-title text-[1.65rem] font-semibold leading-tight tracking-[-0.055em] sm:text-[2.1rem]">
             Leave Management
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="mt-1 max-w-2xl text-[13px] leading-5 text-muted-foreground sm:text-sm">
             Balances, leave applications, manager approvals, and holiday calendars
           </p>
         </div>
@@ -428,51 +429,41 @@ export function LeaveClient({
                   </EmptyHeader>
                 </Empty>
               ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Type</TableHead>
-                      <TableHead>Dates</TableHead>
-                      <TableHead>Days</TableHead>
-                      <TableHead>Reason</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Action</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
+                <>
+                  <div className="grid gap-2.5 md:hidden">
                     {myRequests.map((req) => (
-                      <TableRow key={req.id}>
-                        <TableCell className="font-medium">
-                          {req.leaveType.name}
-                        </TableCell>
-                        <TableCell className="text-xs">
-                          {formatIndianDate(req.startDate)} –{" "}
-                          {formatIndianDate(req.endDate)}
-                        </TableCell>
-                        <TableCell className="tabular-nums">{req.days}</TableCell>
-                        <TableCell className="max-w-52 truncate text-xs text-muted-foreground">
-                          {req.reason}
-                        </TableCell>
-                        <TableCell>
+                      <div key={req.id} className="rounded-xl border border-border/80 bg-background p-3.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <div><p className="text-sm font-semibold">{req.leaveType.name}</p><p className="mt-0.5 text-xs text-muted-foreground">{formatIndianDate(req.startDate)} – {formatIndianDate(req.endDate)}</p></div>
                           <StatusBadge status={req.status} />
-                        </TableCell>
-                        <TableCell className="text-right">
-                          {req.status === "PENDING" ? (
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => handleCancel(req.id)}
-                            >
-                              Cancel
-                            </Button>
-                          ) : (
-                            <span className="text-xs text-muted-foreground">—</span>
-                          )}
-                        </TableCell>
-                      </TableRow>
+                        </div>
+                        <div className="mt-3 flex items-end justify-between gap-3">
+                          <div><p className="text-xs text-muted-foreground">{req.days} day(s)</p><p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{req.reason}</p></div>
+                          {req.status === "PENDING" && <Button size="sm" variant="outline" onClick={() => handleCancel(req.id)}>Cancel</Button>}
+                        </div>
+                      </div>
                     ))}
-                  </TableBody>
-                </Table>
+                  </div>
+                  <div className="hidden md:block">
+                    <Table>
+                      <TableHeader>
+                        <TableRow><TableHead>Type</TableHead><TableHead>Dates</TableHead><TableHead>Days</TableHead><TableHead>Reason</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Action</TableHead></TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {myRequests.map((req) => (
+                          <TableRow key={req.id}>
+                            <TableCell className="font-medium">{req.leaveType.name}</TableCell>
+                            <TableCell className="text-xs">{formatIndianDate(req.startDate)} – {formatIndianDate(req.endDate)}</TableCell>
+                            <TableCell className="tabular-nums">{req.days}</TableCell>
+                            <TableCell className="max-w-52 truncate text-xs text-muted-foreground">{req.reason}</TableCell>
+                            <TableCell><StatusBadge status={req.status} /></TableCell>
+                            <TableCell className="text-right">{req.status === "PENDING" ? <Button size="sm" variant="ghost" onClick={() => handleCancel(req.id)}>Cancel</Button> : <span className="text-xs text-muted-foreground">—</span>}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </>
               )}
             </CardContent>
           </Card>

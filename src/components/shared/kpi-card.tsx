@@ -17,28 +17,28 @@ interface KpiCardProps {
 
 export function KpiCard({ label, value, hint, href }: KpiCardProps) {
   return (
-    <Card className="transition-colors hover:border-foreground/20">
-      <CardHeader className="pb-1.5">
+    <Card className="group atlas-kpi relative overflow-hidden border-border/80 bg-card">
+      <CardHeader className="gap-2 pb-2">
         <div className="flex items-center justify-between gap-2">
-          <CardDescription className="text-xs font-medium">
+          <CardDescription className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground">
             {label}
           </CardDescription>
           {href && (
             <Link
               href={href}
               aria-label={`Open ${label}`}
-              className="text-muted-foreground hover:text-foreground transition-colors"
+              className="rounded-full text-muted-foreground transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
             >
               <ArrowUpRight className="size-3.5" />
             </Link>
           )}
         </div>
-        <CardTitle className="text-2xl font-semibold tracking-tight tabular-nums">
+        <CardTitle className="text-[1.9rem] font-semibold leading-none tracking-[-0.055em] tabular-nums sm:text-[2.15rem]">
           {value}
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="text-xs text-muted-foreground">{hint}</p>
+        <p className="text-[11px] leading-4 text-muted-foreground">{hint}</p>
       </CardContent>
     </Card>
   );
