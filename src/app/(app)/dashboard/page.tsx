@@ -280,7 +280,7 @@ export default async function DashboardPage() {
 
         <Card
           id="notifications"
-          className={
+          className={`atlas-dashboard-card ${
             summary.pendingLeaves.length === 0 && summary.payrollRuns.length === 0
               ? "lg:col-span-2"
               : ""
