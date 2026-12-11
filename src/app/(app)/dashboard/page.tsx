@@ -17,6 +17,7 @@ import { getDashboardSummary } from "@/modules/dashboard/service";
 import { PERMISSIONS } from "@/modules/rbac/permissions";
 import { formatIndianDate, formatIndianDateTime, formatInr } from "@/lib/format";
 import { KpiCard } from "@/components/shared/kpi-card";
+import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { DepartmentChart } from "@/components/shared/department-chart";
 import { Badge } from "@/components/ui/badge";
@@ -77,51 +78,27 @@ export default async function DashboardPage() {
 
   return (
     <div className="atlas-dashboard flex flex-col gap-6">
-      <section className="atlas-hero" aria-labelledby="dashboard-hero-title">
-        <div className="atlas-hero-copy">
-          <p className="atlas-hero-kicker">
-            <span>VETANOS ATLAS</span>
-            <span className="opacity-50">/</span>
-            <span>{formatIndianDate(new Date())} · IST</span>
-          </p>
-          <h1 id="dashboard-hero-title" className="atlas-hero-title">
-            People first.
-            <br />
-            <span>Work, in rhythm.</span>
-          </h1>
-          <p className="atlas-hero-description">
-            Good day, {session.name.split(" ")[0]}. Your {session.tenantName} workspace brings
-            people, time, leave and pay into one considered view.
-          </p>
-          <div className="atlas-hero-actions">
-            <Button className="atlas-hero-primary" size="lg" render={<Link href="/workspace" />}>
-              Open my workspace
-              <ArrowUpRight data-icon="inline-end" />
+      <PageHeader
+        eyebrow={`OVERVIEW / ${formatIndianDate(new Date())} · IST`}
+        title={`Good morning, ${session.name.split(" ")[0]}`}
+        badge={session.roles[0]?.replaceAll("_", " ") ?? "Employee"}
+        description={`Your ${session.tenantName} workforce overview, including people, time, leave and payroll activity.`}
+        actions={
+          <>
+            <Button variant="outline" size="sm" render={<Link href="/workspace" />}>
+              My Workspace
             </Button>
             {can(PERMISSIONS.EMPLOYEES_READ) && (
-              <Button className="atlas-hero-secondary" variant="outline" size="lg" render={<Link href="/people" />}>
-                Explore people
+              <Button size="sm" render={<Link href="/people" />}>
+                People Directory
+                <ArrowUpRight data-icon="inline-end" />
               </Button>
             )}
-          </div>
-        </div>
+          </>
+        }
+      />
 
-        <div className="atlas-hero-art" aria-hidden="true">
-          <div className="atlas-orbit" />
-          <div className="atlas-orbit-inner" />
-          <div className="atlas-hero-core">
-            <strong>VO</strong>
-            <span>ATLAS</span>
-          </div>
-          <span className="atlas-orbit-node atlas-orbit-node--top">CORE HR</span>
-          <span className="atlas-orbit-node atlas-orbit-node--right">PAYROLL</span>
-          <span className="atlas-orbit-node atlas-orbit-node--bottom">WORKFORCE</span>
-          <span className="atlas-orbit-node atlas-orbit-node--left">TIME & LEAVE</span>
-          <span className="atlas-hero-caption">ONE CONNECTED WORKSPACE</span>
-        </div>
-      </section>
-
-      <section aria-label="Key metrics" className="atlas-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-label="Key metrics" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {summary.kpis.slice(0, 4).map((kpi) => (
           <KpiCard
             key={kpi.id}
