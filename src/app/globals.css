@@ -102,7 +102,7 @@
   --card-foreground: #F5F7F5;
   --popover: #202420;
   --popover-foreground: #F5F7F5;
-  --primary: #57EA75;
+  --primary: hsl(119 99% 46%);
   --primary-foreground: #07100A;
   --secondary: #262B27;
   --secondary-foreground: #F5F7F5;
@@ -111,7 +111,7 @@
   --accent: #25392A;
   --accent-foreground: #A7F5B5;
   --destructive: #F16D70;
-  --success: #57EA75;
+  --success: hsl(119 99% 46%);
   --success-foreground: #07100A;
   --warning: #E7B85D;
   --warning-foreground: #18140B;
@@ -119,7 +119,7 @@
   --info-foreground: #07100A;
   --border: #343B35;
   --input: #343B35;
-  --ring: #57EA75;
+  --ring: hsl(119 99% 46%);
   --chart-1: #57EA75;
   --chart-2: #8BC9A0;
   --chart-3: #C6E77A;
@@ -127,12 +127,12 @@
   --chart-5: #E3F1E5;
   --sidebar: #171B18;
   --sidebar-foreground: #F5F7F5;
-  --sidebar-primary: #57EA75;
+  --sidebar-primary: hsl(119 99% 46%);
   --sidebar-primary-foreground: #07100A;
   --sidebar-accent: #25392A;
   --sidebar-accent-foreground: #A7F5B5;
   --sidebar-border: #2D352F;
-  --sidebar-ring: #57EA75;
+  --sidebar-ring: hsl(119 99% 46%);
 }
 
 @layer base {
@@ -1340,8 +1340,8 @@ a:hover .atlas-brand-mark::after {
 
 /* Sentinel-inspired motion language — adapted for VetanOS Atlas */
 :root {
-  --sentinel-green: #57EA75;
-  --sentinel-green-soft: #A7F5B5;
+  --sentinel-green: hsl(119 99% 46%);
+  --sentinel-green-soft: #A5F5AD;
   --sentinel-black: #0B0E0C;
   --sentinel-panel: #171C18;
   --sentinel-ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -1938,5 +1938,88 @@ a:hover .atlas-brand-mark::after {
   }
   .sentinel-login-submit {
     transition: none !important;
+  }
+}
+
+
+/* Match the reference's machined, recessed panel wall instead of a literal orbital asset. */
+.sentinel-scene::before {
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(145deg, rgb(226 237 228 / 10%), rgb(12 17 13 / 24%) 42%, rgb(0 0 0 / 75%)) 0 0 / 142px 96px repeat,
+    linear-gradient(180deg, rgb(235 244 237 / 19%) 0 1px, transparent 2px) 0 0 / 142px 96px repeat,
+    linear-gradient(90deg, rgb(235 244 237 / 14%) 0 1px, transparent 2px) 0 0 / 142px 96px repeat,
+    linear-gradient(180deg, transparent 0 94px, rgb(0 0 0 / 88%) 94px 98px) 0 0 / 142px 96px repeat,
+    linear-gradient(90deg, transparent 0 138px, rgb(0 0 0 / 88%) 138px 142px) 0 0 / 142px 96px repeat,
+    linear-gradient(120deg, #1B211D, #080B09);
+  box-shadow: none;
+  opacity: .9;
+  mask-image: linear-gradient(90deg, #000 0%, #000 62%, rgb(0 0 0 / 70%) 100%);
+  transform: perspective(1400px) rotateY(-12deg) rotateX(3deg) scale(1.15);
+  animation: sentinel-wall-shift 28s ease-in-out infinite alternate;
+}
+.sentinel-scene::after {
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(90deg, #0B0E0C 0%, rgb(11 14 12 / 91%) 27%, rgb(11 14 12 / 64%) 54%, rgb(11 14 12 / 12%) 100%),
+    linear-gradient(0deg, rgb(5 8 6 / 68%) 0%, transparent 35%, rgb(5 8 6 / 16%) 100%);
+  box-shadow: none;
+  transform: none;
+  animation: none;
+}
+.sentinel-orbit {
+  opacity: .18;
+  border-color: rgb(5 233 8 / 38%);
+}
+.sentinel-orbit::before,
+.sentinel-orbit::after {
+  border-color: rgb(5 233 8 / 20%);
+}
+.dark .atlas-hero::before {
+  background-image:
+    linear-gradient(145deg, rgb(226 237 228 / 7%), rgb(12 17 13 / 22%) 42%, rgb(0 0 0 / 50%)),
+    linear-gradient(rgb(216 239 220 / 4%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(216 239 220 / 4%) 1px, transparent 1px);
+  background-size: 142px 96px, 38px 38px, 38px 38px;
+  background-repeat: repeat, repeat, repeat;
+}
+@keyframes sentinel-wall-shift {
+  from { transform: perspective(1400px) rotateY(-12deg) rotateX(3deg) scale(1.15) translateX(-.5%); }
+  to { transform: perspective(1400px) rotateY(-9deg) rotateX(2deg) scale(1.18) translateX(.5%); }
+}
+@media (max-width: 720px) {
+  .sentinel-scene::before {
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    opacity: .66;
+    transform: perspective(1400px) rotateY(-7deg) scale(1.12);
+  }
+  .sentinel-scene::after {
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .sentinel-orbit {
+    opacity: .11;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sentinel-scene::before {
+    animation: none !important;
+    transform: none !important;
   }
 }
