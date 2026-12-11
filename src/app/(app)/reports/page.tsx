@@ -168,26 +168,22 @@ export default async function ReportsPage() {
         description="A clear read on workforce movement, time signals, leave activity and payroll outcomes across your tenant."
       />
 
-      <section className="atlas-analytics-hero" aria-label="Analytics overview">
-        <div className="atlas-analytics-hero-copy">
-          <span className="atlas-analytics-kicker">
-            <Activity className="size-3.5" />
-            THE WORKFORCE PICTURE
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3" aria-label="Reporting period">
+        <div className="flex items-center gap-3">
+          <span className="grid size-9 place-items-center rounded-lg bg-primary/10 text-primary">
+            <CalendarDays className="size-4" />
           </span>
-          <h2>People data, <span>in perspective.</span></h2>
-          <p>
-            A rolling 30-day view of the people and operating signals already recorded in VetanOS.
-            Figures update from your tenant's current HR records.
-          </p>
+          <div>
+            <p className="text-xs font-medium text-muted-foreground">Reporting period</p>
+            <p className="text-sm font-semibold">Last 30 days</p>
+          </div>
         </div>
-        <div className="atlas-analytics-period">
-          <span>REPORTING WINDOW</span>
-          <strong>Last 30 days</strong>
-          <small>{periodStart.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })} — {now.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</small>
-        </div>
+        <p className="text-xs tabular-nums text-muted-foreground">
+          {periodStart.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })} — {now.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
+        </p>
       </section>
 
-      <section className="atlas-stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Workforce key metrics">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Workforce key metrics">
         <KpiCard
           label="Active workforce"
           value={activeHeadcount.toLocaleString("en-IN")}
