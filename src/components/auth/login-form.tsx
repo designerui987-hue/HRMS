@@ -73,7 +73,7 @@ export function LoginForm() {
   }
 
   return (
-    <div className="flex flex-col gap-6 w-full max-w-md">
+    <div className="sentinel-login-form flex flex-col gap-6 w-full max-w-md">
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between gap-2">
@@ -130,7 +130,7 @@ export function LoginForm() {
               </Field>
             </FieldGroup>
 
-            <Button type="submit" disabled={isPending} className="w-full">
+            <Button type="submit" disabled={isPending} className="sentinel-login-submit w-full">
               {isPending ? (
                 <Spinner data-icon="inline-start" />
               ) : (
@@ -155,6 +155,7 @@ export function LoginForm() {
                 type="button"
                 variant="outline"
                 size="sm"
+                className="sentinel-demo-role"
                 disabled={isPending}
                 onClick={() => {
                   setEmail(acc.email);
