@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { ArrowUpRight, Building2, ShieldCheck, Users } from "lucide-react";
 import { getSession } from "@/modules/auth/session";
 import { LoginForm } from "@/components/auth/login-form";
@@ -17,10 +18,10 @@ export default async function LoginPage() {
       </div>
 
       <header className="sentinel-nav">
-        <a href="/login" className="sentinel-brand" aria-label="VetanOS Atlas home">
+        <Link href="/login" className="sentinel-brand" aria-label="VetanOS Atlas home">
           <span className="sentinel-brand-mark">VO</span>
           <span>VETANOS <span className="text-primary">ATLAS</span></span>
-        </a>
+        </Link>
         <div className="sentinel-nav-meta">
           <span className="sentinel-nav-dot" />
           INDIA-FIRST PEOPLE OPERATIONS
