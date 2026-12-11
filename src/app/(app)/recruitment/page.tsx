@@ -60,37 +60,20 @@ export default async function RecruitmentPage() {
         description="A considered hiring workspace, from approved headcount to a confident first day."
       />
 
-      <section className="atlas-recruitment-hero">
-        <div className="atlas-recruitment-copy">
-          <span className="atlas-recruitment-kicker">
-            <Sparkles className="size-3.5" />
-            TALENT, WITH INTENTION
-          </span>
-          <h2>Great teams are <span>built by design.</span></h2>
-          <p>
-            Bring hiring teams, candidate conversations and decisions into one
-            connected flow. The visual workspace is mapped; the ATS data layer
-            is the next implementation step.
+      <div className="flex items-start gap-3 rounded-xl border border-info/20 bg-info/5 p-4">
+        <div className="grid size-9 shrink-0 place-items-center rounded-lg border border-info/20 bg-card text-info">
+          <Sparkles className="size-4" />
+        </div>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <strong className="text-sm font-semibold">ATS workspace preview</strong>
+            <Badge variant="outline">Phase 4</Badge>
+          </div>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">
+            The hiring journey and candidate workspace are designed, but requisition and candidate records are not connected yet. No sample pipeline data is presented as live activity.
           </p>
-          <div className="flex flex-wrap items-center gap-2 pt-2">
-            <Badge className="atlas-recruitment-badge" variant="outline">
-              {canManageRecruitment ? "Recruitment editor access" : "Read access"}
-            </Badge>
-            <span className="text-xs text-white/60">No candidate records are stored yet</span>
-          </div>
         </div>
-        <div className="atlas-recruitment-orbit" aria-hidden="true">
-          <div className="atlas-recruitment-ring atlas-recruitment-ring--one" />
-          <div className="atlas-recruitment-ring atlas-recruitment-ring--two" />
-          <div className="atlas-recruitment-orbit-core">
-            <Users className="size-7" />
-            <span>PEOPLE</span>
-          </div>
-          <span className="atlas-recruitment-node atlas-recruitment-node--top">HIRE</span>
-          <span className="atlas-recruitment-node atlas-recruitment-node--right">GROW</span>
-          <span className="atlas-recruitment-node atlas-recruitment-node--bottom">BELONG</span>
-        </div>
-      </section>
+      </div>
 
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
