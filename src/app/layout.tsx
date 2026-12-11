@@ -21,7 +21,7 @@ const interTight = Inter_Tight({
 const newsreader = Newsreader({
   variable: "--font-newsreader",
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
+  weight: "variable",
   axes: ["opsz"],
 });
 
