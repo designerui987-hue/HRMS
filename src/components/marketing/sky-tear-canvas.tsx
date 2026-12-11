@@ -218,11 +218,16 @@ export function SkyTearCanvas({ variant, className = "" }: SkyTearCanvasProps) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
 
   React.useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    const canvasRefValue = canvasRef.current;
+    if (!canvasRefValue) return;
+    const canvas = canvasRefValue;
+    const gl = canvas.getContext("webgl", {
+      alpha: false, antialias: false, depth: false, stencil: false,
+      premultipliedAlpha: false, preserveDrawingBuffer: false,
+    });
+    if (!gl) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let gl: WebGLRenderingContext | null = null;
     let program: WebGLProgram | null = null;
     let frame = 0;
     let visible = true;
@@ -250,7 +255,7 @@ export function SkyTearCanvas({ variant, className = "" }: SkyTearCanvasProps) {
     };
 
     const onPointerMove = (event: PointerEvent) => {
-      if (reducedMotion || !gl) return;
+      if (reducedMotion) return;
       const point = getPoint(event);
       pointer = point;
       pointerActive = true;
@@ -266,7 +271,7 @@ export function SkyTearCanvas({ variant, className = "" }: SkyTearCanvasProps) {
       wake();
     };
     const onPointerDown = (event: PointerEvent) => {
-      if (reducedMotion || !gl) return;
+      if (reducedMotion) return;
       const point = getPoint(event);
       pointer = point;
       pointerActive = true;
@@ -283,7 +288,6 @@ export function SkyTearCanvas({ variant, className = "" }: SkyTearCanvasProps) {
     let uniformLocations: Record<string, WebGLUniformLocation | null> = {};
 
     function resize() {
-      if (!gl) return;
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const width = Math.max(1, Math.round(rect.width * dpr));
@@ -296,7 +300,7 @@ export function SkyTearCanvas({ variant, className = "" }: SkyTearCanvasProps) {
     }
 
     function draw(now: number) {
-      if (!gl || !program || !ready || !visible) return;
+      if (!program || !ready || !visible) return;
       resize();
       const elapsed = (now - openedAt) / 1000;
       let opening = reducedMotion ? 1 : Math.max(0, Math.min(1, (now - openedAt - 350) / 1500));
@@ -343,16 +347,6 @@ export function SkyTearCanvas({ variant, className = "" }: SkyTearCanvasProps) {
     }
 
     try {
-      gl = canvas.getContext("webgl", {
-        alpha: false,
-        antialias: false,
-        depth: false,
-        stencil: false,
-        premultipliedAlpha: false,
-        preserveDrawingBuffer: false,
-      });
-      if (!gl) return;
-
       const vertex = compileShader(gl, gl.VERTEX_SHADER, vertexSource);
       const fragment = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
       program = gl.createProgram();
@@ -387,9 +381,9 @@ export function SkyTearCanvas({ variant, className = "" }: SkyTearCanvasProps) {
       canvas.addEventListener("pointerleave", onPointerLeave);
 
       const urls = [SKY_TEXTURE, variant === "hero" ? PAINTING_TEXTURE : NIGHT_TEXTURE, variant === "hero" ? HAND_TEXTURE : SKY_FALLBACK];
-      Promise.all(urls.map((url) => loadTexture(gl!, url)))
+      Promise.all(urls.map((url) => loadTexture(gl, url)))
         .then((loaded) => {
-          if (!gl || !program) return;
+          if (!program) return;
           loaded.forEach((item) => textureHandles.push(item.texture));
           gl.useProgram(program);
           loaded.forEach((item, index) => {
@@ -434,11 +428,9 @@ export function SkyTearCanvas({ variant, className = "" }: SkyTearCanvasProps) {
         canvas.removeEventListener("pointerdown", onPointerDown);
         canvas.removeEventListener("pointerleave", onPointerLeave);
         if (frame) window.cancelAnimationFrame(frame);
-        if (gl) {
-          textureHandles.forEach((texture) => gl?.deleteTexture(texture));
-          if (program) gl.deleteProgram(program);
-          gl.getExtension("WEBGL_lose_context")?.loseContext();
-        }
+        textureHandles.forEach((texture) => gl.deleteTexture(texture));
+        if (program) gl.deleteProgram(program);
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
       };
     } catch {
       // WebGL is progressive enhancement; the CSS background remains visible.
